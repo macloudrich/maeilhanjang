@@ -1,0 +1,19 @@
+{
+  "name": "매일한장 · A Page a Day",
+  "short_name": "매일한장",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f2",
+  "theme_color": "#16795f",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "description": "A Page a Day: 나만 쓰는 독서 기록"
+}
