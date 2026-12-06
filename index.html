@@ -116,7 +116,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:.84rem;font-weight:600;z-index:30;opacity:0;transition:all .2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:.95;transform:translateX(-50%) translateY(0)}
 .back{border:0;background:none;color:var(--ink);font-size:1rem;font-weight:700;padding:0;cursor:pointer}
-.today-card{background:linear-gradient(140deg,#1a8a6c,#0d4a38);color:#fff}
+.today-card{background:linear-gradient(140deg,var(--g1,#1a8a6c),var(--g2,#0d4a38));color:#fff}
 .today-card .muted{color:rgba(255,255,255,.75)}
 .today-card .bar{background:rgba(255,255,255,.22)}.today-card .bar>i{background:var(--accent2)}
 .streak{font-size:2.2rem;font-weight:800;line-height:1.05;letter-spacing:-.04em}
@@ -126,6 +126,29 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .week div i.on{background:var(--accent2)}
 .today-card .btn{background:#fff;color:#0b3d2e}
 .today-card .btn.ghost{background:rgba(255,255,255,.16);color:#fff}
+.heat-wrap{overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px}
+.heat i{border-radius:3px;background:var(--line);cursor:pointer}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 30%,var(--line))}.heat i.l2{background:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.heat i.l3{background:color-mix(in srgb,var(--accent) 80%,var(--line))}.heat i.l4{background:var(--accent)}.heat i.out{visibility:hidden}
+.heat-legend{display:flex;gap:3px;align-items:center;font-size:.66rem;color:var(--sub);margin-top:8px;justify-content:flex-end}
+.heat-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:10px}
+.badge2{border-radius:16px;padding:12px 6px;text-align:center;background:var(--soft);font-size:.72rem;font-weight:700;color:var(--accent)}
+.badge2 .ic{font-size:1.5rem;font-weight:800;display:block;margin-bottom:4px;letter-spacing:-.04em}
+.badge2.locked{background:transparent;border:1.5px dashed var(--line);color:var(--sub);opacity:.7}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--accent);cursor:pointer;border:0}
+.chips.sub{padding-top:0}.chips.sub .chip{padding:6px 12px;font-size:.78rem;box-shadow:none;background:var(--soft)}.chips.sub .chip.on{background:var(--accent);color:var(--accent-ink)}
+.scanbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hint{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.6;margin-top:8px}
+.scan-video{width:100%;aspect-ratio:3/4;max-height:56vh;object-fit:cover;border-radius:18px;background:#000;display:block}
+.scan-frame{position:relative}.scan-frame::after{content:"";position:absolute;left:12%;right:12%;top:42%;height:16%;border:3px solid var(--accent2);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.themes{display:flex;gap:12px;margin-top:10px}
+.themes button{flex:1;border:0;border-radius:14px;padding:10px 0 8px;background:var(--soft);cursor:pointer;font-size:.72rem;font-weight:700;color:var(--sub)}
+.themes button i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 6px}
+.themes button.on{outline:2.5px solid var(--ink);color:var(--ink)}
+.cardprev{width:100%;border-radius:16px;box-shadow:var(--shadow);display:block}
 .fs-seg button{font-weight:700;white-space:nowrap;font-size:13px}
 </style>
 </head>
@@ -145,6 +168,19 @@ let db=load();
 const FS={sm:['작게',14.5],md:['보통',16],lg:['크게',17.5],xl:['아주 크게',19.5]};
 function applyFont(){document.documentElement.style.setProperty('--fs',(FS[db.fontSize||'md']||FS.md)[1]+'px')}
 applyFont();
+const THEMES={
+ forest:['숲','#16795f','#eaf3ef','#1a8a6c','#0d4a38','#3ccf9e','#17302a'],
+ ocean:['바다','#2563eb','#e8effd','#3b74e8','#1b3a8a','#7aa7ff','#172440'],
+ sunset:['노을','#d9512f','#fcece6','#e8673f','#8a2a16','#ff8f6b','#3a1f18'],
+ lavender:['라벤더','#7357d1','#efebfb','#8467dc','#3b2777','#b39cff','#29233f'],
+ ink:['먹','#334155','#edf0f3','#475569','#1e293b','#cbd5e1','#252a31']};
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){const t=THEMES[db.theme||'forest']||THEMES.forest,d=darkMQ.matches,r=document.documentElement.style;
+  r.setProperty('--accent',d?t[5]:t[1]);r.setProperty('--soft',d?t[6]:t[2]);r.setProperty('--reading',d?t[5]:t[1]);
+  r.setProperty('--accent-ink',d?'#0b1210':'#ffffff');r.setProperty('--g1',t[3]);r.setProperty('--g2',t[4]);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[1]}
+applyTheme();darkMQ.addEventListener&&darkMQ.addEventListener('change',applyTheme);
+function setTheme(k){db.theme=k;save();applyTheme();render()}
 function setFont(k){db.fontSize=k;save();applyFont();render()}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{books:[]}}catch(e){return{books:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
@@ -218,16 +254,25 @@ function render(){
 }
 
 /* ===== 서재 ===== */
+function allTags(){const c={};db.books.forEach(b=>(b.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b))}
+const attrJ=v=>esc(JSON.stringify(v));
+function parseTags(v){return [...new Set(String(v||'').split(/[,#\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,10)}
 function library(){
   $('#title').textContent='나의 서재';
   $('#hdr-act').innerHTML=`<button class="iconbtn" onclick="go('settings')" aria-label="설정">⚙︎ 설정</button>`;
   const counts={all:db.books.length};for(const k in STATUS)counts[k]=db.books.filter(b=>b.status===k).length;
   const f=ui.filter;
   let list=f==='all'?db.books:db.books.filter(b=>b.status===f);
-  list=[...list].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const tags=allTags();if(ui.tag&&!tags.includes(ui.tag))ui.tag='';
+  if(ui.tag)list=list.filter(b=>(b.tags||[]).includes(ui.tag));
+  const years=[...new Set(db.books.filter(b=>b.status==='done'&&b.endDate).map(b=>b.endDate.slice(0,4)))].sort().reverse();
+  if(f==='done'&&ui.year)list=list.filter(b=>(b.endDate||'').startsWith(ui.year));
+  list=[...list].sort(f==='done'?(a,b)=>(b.endDate||'').localeCompare(a.endDate||''):(a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   $('#app').innerHTML=`${todayCard()}
    <div class="chips">${[['reading','읽는 중'],['want','읽고 싶은'],['done','완독'],['stop','중단'],['all','전체']].map(([k,l])=>
      `<button class="chip ${f===k?'on':''}" onclick="ui.filter='${k}';render()">${l} ${counts[k]}</button>`).join('')}</div>
+   ${f==='done'&&years.length?`<div class="chips sub"><button class="chip ${!ui.year?'on':''}" onclick="ui.year='';render()">모든 해</button>${years.map(y=>`<button class="chip ${ui.year===y?'on':''}" onclick="ui.year='${y}';render()">${y}년</button>`).join('')}</div>`:''}
+   ${tags.length?`<div class="chips sub"><button class="chip ${!ui.tag?'on':''}" onclick="ui.tag='';render()">모든 태그</button>${tags.map(t=>`<button class="chip ${ui.tag===t?'on':''}" onclick="ui.tag=${attrJ(t)};render()"># ${esc(t)}</button>`).join('')}</div>`:''}
    ${list.length?`<div class="grid">${list.map(b=>`
      <div class="book" onclick="go('book/${b.id}')">${coverHTML(b)}
        <div class="t">${esc(b.title)}</div><div class="a">${esc(b.authors||'')}</div>
@@ -244,6 +289,7 @@ function search(){
    <form class="row" onsubmit="event.preventDefault();doSearch(this.q.value)">
      <input type="search" name="q" placeholder="제목, 저자, ISBN" value="${esc(ui.searchQ)}" autocomplete="off">
      <button class="btn">검색</button></form>
+   <button class="btn ghost" style="width:100%;margin-top:10px" onclick="scanISBN()">▦ 바코드로 책 등록</button>
    <div class="row between" style="margin:10px 0"><span class="muted" id="sstat">${ui.results.length?`검색 결과 ${ui.results.length}건`:'검색 결과가 없으면 직접 입력할 수 있어요.'}</span>
      <button class="btn ghost small" onclick="openEdit()">직접 입력</button></div>
    <div id="results">${resultsHTML()}</div>`;
@@ -306,8 +352,9 @@ function pickResult(i){const r=ui.results[i];
 
 /* ===== 책 편집 모달 ===== */
 function modal(html){const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML=`<div class="modal">${html}</div>`;
-  bg.addEventListener('click',e=>{if(e.target===bg)bg.remove()});document.body.appendChild(bg);return bg}
-function closeModal(){document.querySelectorAll('.modal-bg').forEach(m=>m.remove())}
+  bg.addEventListener('click',e=>{if(e.target===bg)closeModal()});document.body.appendChild(bg);return bg}
+function closeModal(){stopScan();document.querySelectorAll('.modal-bg').forEach(m=>m.remove())}
+function addTagTo(t){const i=$('#ef')&&$('#ef').tags;if(!i)return;const cur=parseTags(i.value);if(!cur.includes(t))cur.push(t);i.value=cur.join(', ')}
 function openEdit(id,pre,dup){
   const b=id?book(id):Object.assign({title:'',authors:'',publisher:'',pages:'',isbn:'',cover:'',status:'reading'},pre||{});
   modal(`<h3>${id?'책 정보 수정':'서재에 추가'}</h3>
@@ -319,6 +366,8 @@ function openEdit(id,pre,dup){
       <div class="field" style="width:110px"><label>전체 쪽수</label><input type="number" name="pages" min="0" value="${esc(b.pages||'')}"></div></div>
     <div class="row between" style="margin:-4px 0 10px"><span class="muted" id="pgstat"></span><button type="button" class="iconbtn" onclick="autoPages()">쪽수 찾기</button></div>
     <div class="field"><label>ISBN</label><input type="text" name="isbn" value="${esc(b.isbn)}"></div>
+    <div class="field"><label>장르·태그 (쉼표로 구분)</label><input type="text" name="tags" value="${esc((b.tags||[]).join(', '))}" placeholder="예: 소설, 에세이, 2026 북클럽">
+     ${allTags().length?`<div class="tagrow">${allTags().slice(0,12).map(t=>`<button type="button" class="tag" onclick="addTagTo(${attrJ(t)})">+ ${esc(t)}</button>`).join('')}</div>`:''}</div>
     <div class="field"><label>표지 이미지 주소 (선택)</label><input type="text" name="cover" value="${esc(b.cover)}"></div>
     ${id?'':`<div class="field"><label>상태</label><div class="seg" id="st">${Object.entries(STATUS).map(([k,l])=>`<button type="button" data-k="${k}" class="${b.status===k?'on':''}">${l}</button>`).join('')}</div></div>`}
     <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">저장</button></div>
@@ -327,7 +376,7 @@ function openEdit(id,pre,dup){
   let st=b.status;
   const seg=$('#st');if(seg)seg.onclick=e=>{const k=e.target.dataset.k;if(!k)return;st=k;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k))};
   $('#ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-    const data={title:f.get('title').trim(),authors:f.get('authors').trim(),publisher:f.get('publisher').trim(),pages:+f.get('pages')||0,isbn:f.get('isbn').trim(),cover:f.get('cover').trim()};
+    const data={title:f.get('title').trim(),authors:f.get('authors').trim(),publisher:f.get('publisher').trim(),pages:+f.get('pages')||0,isbn:f.get('isbn').trim(),cover:f.get('cover').trim(),tags:parseTags(f.get('tags'))};
     if(id){Object.assign(b,data,{updatedAt:Date.now()});save();closeModal();render();toast('수정했어요');return}
     const nb={id:uid(),...data,description:b.description||'',status:st,currentPage:0,rating:0,review:'',
       startDate:st==='reading'||st==='done'?today():'',endDate:st==='done'?today():'',logs:[],quotes:[],memos:[],createdAt:Date.now(),updatedAt:Date.now()};
@@ -362,6 +411,7 @@ function bookView(id){
    <div class="detail-top">${coverHTML(b)}
     <div style="min-width:0"><h2>${esc(b.title)}</h2><div class="muted">${esc(b.authors)}</div>
      <div class="muted">${[esc(b.publisher),b.pages?b.pages+'쪽':''].filter(Boolean).join(' · ')}</div>
+     ${(b.tags||[]).length?`<div class="tagrow">${b.tags.map(t=>`<button class="tag" onclick="ui.tag=${attrJ(t)};ui.filter='all';go('library')"># ${esc(t)}</button>`).join('')}</div>`:''}
      <div class="muted" style="margin-top:6px">${b.startDate?'시작 '+b.startDate:''}${b.endDate?'<br>완독 '+b.endDate:''}</div></div></div>
    <div class="seg">${Object.entries(STATUS).map(([k,l])=>`<button class="${b.status===k?'on':''}" onclick="setStatus('${id}','${k}')">${l}</button>`).join('')}</div>
    ${b.status!=='want'?`<div class="card">
@@ -389,6 +439,8 @@ function delBook(id){modal(`<h3>이 책을 삭제할까요?</h3><p class="muted"
   <button class="btn danger" onclick="db.books=db.books.filter(b=>b.id!=='${id}');save();closeModal();go('library')">삭제</button></div>`)}
 function quoteSection(b){return`<div class="card">
   <textarea id="qt" placeholder="마음에 남은 문장을 적어 두세요"></textarea>
+  <div class="scanbar"><button class="btn ghost small" onclick="textScanHelp()">📷 사진으로 문장 넣기</button><button class="btn ghost small" onclick="pasteInto('qt')">붙여넣기</button></div>
+  <div id="scanhint"></div>
   <div class="row" style="margin-top:8px"><input type="number" id="qp" placeholder="쪽" style="width:90px"><input type="text" id="qn" placeholder="나의 생각 (선택)">
   <button class="btn" onclick="addQuote('${b.id}')">저장</button></div></div>
   ${[...b.quotes].reverse().map(q=>`<div class="card"><div class="quote">${esc(q.text)}</div>
@@ -452,6 +504,7 @@ function showDay(k){const e=dayMap()[k];
 /* ===== 통계 ===== */
 function stats(){
   $('#title').textContent='독서 통계';
+  setTimeout(()=>{const w=$('#heatwrap');if(w)w.scrollLeft=w.scrollWidth},0);
   const Y=ui.statYear;
   const done=db.books.filter(b=>b.status==='done'&&b.endDate&&b.endDate.startsWith(Y+''));
   const months=Array(12).fill(0);done.forEach(b=>months[+b.endDate.slice(5,7)-1]++);
@@ -464,6 +517,7 @@ function stats(){
   const goal=db.goal||0;
   $('#app').innerHTML=`
    <div class="row between" style="margin-bottom:12px"><button class="btn ghost small" onclick="ui.statYear--;render()">‹</button><b>${Y}년</b><button class="btn ghost small" onclick="ui.statYear++;render()">›</button></div>
+   <button class="btn" style="width:100%;margin-bottom:14px" onclick="openCardMaker()">독서 카드 만들기</button>
    <div class="stat-big"><div class="card"><b>${done.length}</b><span class="muted">완독</span></div>
     <div class="card"><b>${pagesRead.toLocaleString()}</b><span class="muted">읽은 쪽</span></div>
     <div class="card"><b>${quotesN}</b><span class="muted">수집 문장</span></div></div>
@@ -473,6 +527,12 @@ function stats(){
    <div class="card" style="margin-top:12px"><div class="row between"><b>올해 목표</b>
      <button class="iconbtn" onclick="setGoal()">${goal?'변경':'설정'}</button></div>
      ${goal?`<div class="bar" style="height:8px;margin:10px 0"><i style="width:${Math.min(100,done.length/goal*100)}%"></i></div><span class="muted">${done.length} / ${goal}권</span>`:'<p class="muted">올해 몇 권을 읽을지 정해 보세요.</p>'}</div>
+   <div class="card"><div class="row between"><b>한 장 잔디</b><span class="muted">${Y}년 읽은 날 ${heatDays(Y)}일</span></div>
+    <div class="heat-wrap" id="heatwrap"><div class="heat">${heatHTML(Y)}</div></div>
+    <div class="heat-legend">적음 <i style="background:var(--line)"></i><i class="l1" style="background:color-mix(in srgb,var(--accent) 30%,var(--line))"></i><i style="background:color-mix(in srgb,var(--accent) 55%,var(--line))"></i><i style="background:color-mix(in srgb,var(--accent) 80%,var(--line))"></i><i style="background:var(--accent)"></i> 많음</div>
+    <p class="muted" id="heatinfo" style="margin:6px 0 0">칸을 누르면 그날 읽은 쪽수가 보여요.</p></div>
+   ${genreHTML(done)}
+   <div class="card"><div class="row between"><b>기념 배지</b><span class="muted">${badgeList().filter(x=>x.got).length} / ${badgeList().length}</span></div><div class="badges">${badgeList().map(x=>`<div class="badge2 ${x.got?'':'locked'}"><span class="ic">${x.ic}</span>${x.label}</div>`).join('')}</div></div>
    <div class="card"><b>월별 완독</b><div class="chart">${months.map((n,i)=>`<div class="col">${n?`<em>${n}</em>`:''}<i style="height:${n/max*100}%"></i>${i+1}</div>`).join('')}</div></div>
    <div class="card"><div class="row between"><b>평균 별점</b><span>${avg}</span></div>
     ${topA.length?`<div class="sec-title" style="margin-top:12px">많이 읽은 저자</div>${topA.map(([a,n])=>`<div class="row between muted"><span>${esc(a)}</span><span>${n}권</span></div>`).join('')}`:''}</div>`;
@@ -481,10 +541,117 @@ function setGoal(){modal(`<h3>올해 목표 권수</h3><input type="number" id="
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn ghost" onclick="closeModal()">취소</button>
   <button class="btn" onclick="db.goal=+$('#gl').value||0;save();closeModal();render()">저장</button></div>`)}
 
+/* ===== 한 장 잔디 · 배지 · 장르 ===== */
+function dayPages(){const m={};db.books.forEach(b=>b.logs.forEach(l=>m[l.date]=(m[l.date]||0)+(l.read||0)));return m}
+function heatDays(Y){return [...readDateSet()].filter(d=>d.startsWith(Y+'')).length}
+function heatHTML(Y){const pg=dayPages(),set=readDateSet(),g=db.dailyGoal||20;let h='';
+  const start=new Date(Y,0,1),end=new Date(Y,11,31);for(let i=0;i<start.getDay();i++)h+='<i class="out"></i>';
+  const tk=today();for(let d=new Date(start);d<=end;d=addDays(d,1)){const k=ymd(d),p=pg[k]||0;if(k>tk){h+='<i class="out"></i>';continue}
+    const lv=p>=g*2?4:p>=g?3:p>=g/2?2:(p>0||set.has(k))?1:0;
+    h+=`<i class="${lv?'l'+lv:''}" title="${k} ${p}쪽" onclick="$('#heatinfo').textContent='${k} · ${p?p+'쪽 읽음':set.has(k)?'읽음 기록':'기록 없음'}'"></i>`}
+  return h}
+function badgeList(){const pages=Object.values(dayPages()).reduce((a,b)=>a+b,0),done=db.books.filter(b=>b.status==='done').length,best=streakInfo().best,
+  qn=db.books.reduce((s,b)=>s+b.quotes.length,0);
+  const L=[];[100,500,1000,3000,5000,10000,30000].forEach(n=>L.push({ic:n>=1000?(n/1000)+'천':n,label:`누적 ${n.toLocaleString()}쪽`,got:pages>=n}));
+  [1,10,30,50,100].forEach(n=>L.push({ic:n+'권',label:`완독 ${n}권`,got:done>=n}));
+  [7,30,100,365].forEach(n=>L.push({ic:n+'일',label:`연속 ${n}일`,got:best>=n}));
+  [10,100].forEach(n=>L.push({ic:'❝'+n,label:`문장 ${n}개`,got:qn>=n}));return L}
+function genreHTML(done){const c={};done.forEach(b=>(b.tags&&b.tags.length?b.tags:['태그 없음']).forEach(t=>c[t]=(c[t]||0)+1));
+  const e=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8);if(!e.length)return'';const mx=e[0][1];
+  return`<div class="card"><b>장르·태그별 완독</b>${e.map(([t,n])=>`<div style="margin-top:10px"><div class="row between" style="font-size:.84rem"><span>${esc(t)}</span><span class="muted">${n}권</span></div><div class="bar"><i style="width:${n/mx*100}%"></i></div></div>`).join('')}</div>`}
+
+/* ===== 사진으로 문장 넣기 (휴대폰 기본 기능 연결) ===== */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/i.test(navigator.userAgent);
+function textScanHelp(){const h=$('#scanhint');const ta=$('#qt');
+  if(isIOS){h.innerHTML=`<div class="hint"><b>아이폰 텍스트 스캔</b><br>① 위 입력 칸을 <b>길게 누르세요</b>.<br>② 메뉴에서 <b>텍스트 스캔</b>(네모 안에 글자 아이콘)을 누르세요. 메뉴가 짧으면 ›를 눌러 넘겨 보세요.<br>③ 책 문장을 비추고 <b>입력</b>을 누르면 바로 들어가요.<br><span class="muted">iOS 15 이상에서 돼요.</span></div>`;ta.focus()}
+  else if(isAndroid){h.innerHTML=`<div class="hint"><b>구글 렌즈로 문장 가져오기</b><br>① 아래 버튼으로 구글 렌즈를 열어 책을 찍고 <b>텍스트</b> 탭에서 문장을 골라 <b>복사</b>하세요.<br>② 이 화면으로 돌아와 <b>붙여넣기</b>를 누르세요.<br>
+    <div class="scanbar"><a class="btn small" href="intent://lens/#Intent;scheme=googleapp;package=com.google.android.googlequicksearchbox;S.browser_fallback_url=https%3A%2F%2Flens.google.com%2F;end">구글 렌즈 열기</a><button class="btn ghost small" onclick="pasteInto('qt')">붙여넣기</button></div>
+    <span class="muted">삼성 키보드는 키보드 위 메뉴의 "텍스트 추출"로도 바로 넣을 수 있어요.</span></div>`}
+  else h.innerHTML=`<div class="hint">이 기능은 휴대폰에서 써 주세요. 아이폰은 "텍스트 스캔", 안드로이드는 "구글 렌즈"로 문장을 가져올 수 있어요.</div>`}
+async function pasteInto(id){try{const t=await navigator.clipboard.readText();if(!t)return toast('복사한 글자가 없어요');const el=$('#'+id);el.value=(el.value?el.value+'\n':'')+t.trim();el.focus();toast('붙여넣었어요')}
+  catch(e){$('#'+id).focus();toast('입력 칸을 길게 눌러 "붙여넣기"를 골라 주세요')}}
+
+/* ===== ISBN 바코드 스캔 ===== */
+let scanStream=null,scanLoop=null,detector=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function getDetector(){if(detector)return detector;
+  if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))return detector=new BarcodeDetector({formats:['ean_13']})}catch(e){}}
+  if(!window.BarcodeDetectionAPI)await loadScript('vendor/barcode-ponyfill.js');
+  BarcodeDetectionAPI.setZXingModuleOverrides({locateFile:(p,pre)=>p.endsWith('.wasm')?new URL('vendor/zxing_reader.wasm',location.href).href:pre+p});
+  return detector=new BarcodeDetectionAPI.BarcodeDetector({formats:['ean_13']})}
+function stopScan(){clearTimeout(scanLoop);scanLoop=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
+async function scanISBN(){
+  modal(`<h3>바코드로 책 등록</h3><p class="muted" style="margin-top:-6px">책 뒷면의 ISBN 바코드(978, 979로 시작)를 네모 칸에 맞춰 주세요.</p>
+   <div class="scan-frame"><video id="sv" class="scan-video" playsinline muted autoplay></video></div>
+   <p class="muted" id="sstat2" style="text-align:center">카메라를 준비하는 중…</p>
+   <div class="row" style="gap:8px"><label class="btn ghost" style="flex:1;text-align:center;cursor:pointer">사진으로 찍기<input type="file" accept="image/*" capture="environment" hidden onchange="scanPhoto(this.files[0])"></label>
+   <button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);
+  let det;try{det=await getDetector()}catch(e){$('#sstat2').textContent='바코드 인식 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
+  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})}
+  catch(e){$('#sstat2').textContent='카메라를 쓸 수 없어요. 권한을 허용하거나 "사진으로 찍기"를 써 주세요.';return}
+  const v=$('#sv');if(!v){stopScan();return}v.srcObject=scanStream;await v.play().catch(()=>{});$('#sstat2').textContent='바코드를 찾는 중…';
+  const tick=async()=>{if(!scanStream)return;try{if(v.readyState>=2){const r=await det.detect(v);const hit=r.find(x=>/^97[89]\d{10}$/.test(x.rawValue));if(hit)return foundISBN(hit.rawValue)}}catch(e){}
+    scanLoop=setTimeout(tick,250)};tick()}
+async function scanPhoto(f){if(!f)return;$('#sstat2').textContent='사진에서 바코드를 찾는 중…';
+  try{const det=await getDetector();const bmp=await createImageBitmap(f);const r=await det.detect(bmp);const hit=r.find(x=>/^97[89]\d{10}$/.test(x.rawValue));
+    if(hit)return foundISBN(hit.rawValue);$('#sstat2').textContent='바코드를 찾지 못했어요. 바코드가 크고 선명하게 나오게 다시 찍어 주세요.'}
+  catch(e){$('#sstat2').textContent='사진을 읽지 못했어요.'}}
+async function foundISBN(isbn){stopScan();if(navigator.vibrate)navigator.vibrate(60);closeModal();
+  ui.searchQ=isbn;ui.results=[];if(route().p!=='search')go('search');else render();
+  await new Promise(r=>setTimeout(r,80));await doSearch(isbn);
+  if(ui.results.length)pickResult(0);else{toast('책을 찾지 못했어요. 직접 입력해 주세요');openEdit(null,{isbn})}}
+
+/* ===== 독서 카드 이미지 ===== */
+function openCardMaker(){const now=new Date();const Y=ui.statYear;const m=(Y===now.getFullYear())?now.getMonth()+1:12;
+  modal(`<h3>독서 카드 만들기</h3><div class="seg" id="cseg"><button class="on" data-k="m">${Y}년 ${m}월</button><button data-k="y">${Y}년 전체</button></div>
+   <div id="cprev"><p class="muted" style="text-align:center">카드를 만드는 중…</p></div>
+   <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" id="cshare">공유 · 저장</button><button class="btn ghost" onclick="closeModal()">닫기</button></div>`);
+  let mode='m';const draw=async()=>{const blob=await makeCard(Y,mode==='m'?m:0);if(!$('#cprev'))return;
+    window._card={blob,name:`maeilhanjang-${Y}${mode==='m'?'-'+String(m).padStart(2,'0'):''}.png`};
+    $('#cprev').innerHTML=`<img class="cardprev" src="${URL.createObjectURL(blob)}" alt="독서 카드">`};
+  $('#cseg').onclick=e=>{const k=e.target.dataset.k;if(!k||k===mode)return;mode=k;$('#cseg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));draw()};
+  $('#cshare').onclick=shareCard;draw()}
+async function shareCard(){const c=window._card;if(!c)return;const file=new File([c.blob],c.name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'매일한장 독서 카드'});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download=c.name;a.click();toast('이미지를 저장했어요')}
+function loadImg(src){return new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';
+  i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src.replace(/^http:/,'https:');setTimeout(()=>ok(null),6000)})}
+function rr(x,c,X,Y,W,H,R){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H);x.fillStyle=c;x.fill()}
+function wrapText(x,t,X,Y,W,lh,maxL){const out=[];let line='';for(const ch of t.replace(/\s+/g,' ')){if(x.measureText(line+ch).width>W&&line){out.push(line);line=ch}else line+=ch}
+  if(line)out.push(line);const L=out.slice(0,maxL);if(out.length>maxL)L[maxL-1]=L[maxL-1].slice(0,-1)+'…';L.forEach((l,i)=>x.fillText(l,X,Y+i*lh));return L.length}
+async function makeCard(Y,M){await document.fonts.ready;const pre=M?`${Y}-${String(M).padStart(2,'0')}`:`${Y}`;
+  const done=db.books.filter(b=>b.status==='done'&&(b.endDate||'').startsWith(pre)).sort((a,b)=>a.endDate.localeCompare(b.endDate));
+  const readBooks=db.books.filter(b=>b.logs.some(l=>l.date.startsWith(pre)));const shelf=(done.length?done:readBooks).slice(0,8);
+  const pg=Object.entries(dayPages()).filter(([d])=>d.startsWith(pre)).reduce((a,[,p])=>a+p,0);const days=[...readDateSet()].filter(d=>d.startsWith(pre)).length;
+  const qs=db.books.flatMap(b=>b.quotes.filter(q=>q.date.startsWith(pre)).map(q=>({...q,b})));const q=qs[qs.length-1];
+  const t=THEMES[db.theme||'forest']||THEMES.forest;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const F='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  x.fillStyle='#f6f5f1';x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,520);g.addColorStop(0,t[3]);g.addColorStop(1,t[4]);rr(x,g,48,48,W-96,470,48);
+  x.fillStyle='rgba(255,255,255,.75)';x.font=`600 30px ${F}`;x.fillText('매일한장 · A Page a Day',100,128);
+  x.fillStyle='#fff';x.font=`800 76px ${F}`;x.fillText(M?`${Y}년 ${M}월의 독서`:`${Y}년의 독서`,100,226);
+  const st=[[done.length+'권','완독'],[pg.toLocaleString()+'쪽','읽은 쪽'],[days+'일','읽은 날']];
+  st.forEach(([v,l],i)=>{const X=100+i*300;x.fillStyle='#fff';x.font=`800 64px ${F}`;x.fillText(v,X,370);x.fillStyle='rgba(255,255,255,.75)';x.font=`600 30px ${F}`;x.fillText(l,X,420)});
+  x.fillStyle='#16181d';x.font=`800 40px ${F}`;x.fillText(done.length?'다 읽은 책':'읽은 책',72,600);
+  const cw=210,ch=315,gap=32;const imgs=await Promise.all(shelf.map(b=>loadImg(b.cover)));
+  if(!shelf.length){x.fillStyle='#8a8f98';x.font=`500 34px ${F}`;x.fillText('아직 기록이 없어요. 오늘 한 장부터!',72,680)}
+  shelf.forEach((b,i)=>{const X=72+(i%4)*(cw+gap),Yy=640+Math.floor(i/4)*(ch+28);if(i>=4&&q)return;
+    x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=24;x.shadowOffsetY=10;rr(x,t[2],X,Yy,cw,ch,16);x.restore();
+    if(imgs[i]){x.save();x.beginPath();x.roundRect?x.roundRect(X,Yy,cw,ch,16):x.rect(X,Yy,cw,ch);x.clip();x.drawImage(imgs[i],X,Yy,cw,ch);x.restore()}
+    else{x.fillStyle=t[1];x.font=`700 28px ${F}`;wrapText(x,b.title,X+20,Yy+60,cw-40,38,6)}});
+  if(q){const qy=shelf.length>4||!shelf.length?1010:1010;rr(x,'#ffffff',48,qy,W-96,250,36);rr(x,t[1],48,qy,12,250,6);
+    x.fillStyle='#16181d';x.font=`600 36px ${F}`;wrapText(x,'“'+q.text+'”',100,qy+76,W-200,52,3);
+    x.fillStyle='#8a8f98';x.font=`500 28px ${F}`;x.fillText(`『${q.b.title}』${q.page?' p.'+q.page:''}`,100,qy+222)}
+  x.fillStyle='#a0a4ab';x.font=`600 26px ${F}`;x.textAlign='right';x.fillText('macloudrich.github.io/maeilhanjang',W-72,H-48);
+  return await new Promise(ok=>c.toBlob(ok,'image/png'))}
+
 /* ===== 설정 / 백업 ===== */
 function settings(){
   $('#title').innerHTML=`<button class="back" onclick="go('library')">‹ 서재</button>`;
   $('#app').innerHTML=`
+   <div class="card"><b>테마 색상</b><p class="muted">앱의 강조 색을 골라요. 다크 모드에서도 어울리게 바뀌어요.</p>
+    <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="${(db.theme||'forest')===k?'on':''}" onclick="setTheme('${k}')"><i style="background:linear-gradient(140deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join('')}</div></div>
    <div class="card"><b>글자 크기</b><p class="muted">앱 전체 글자 크기를 바꿔요.</p>
     <div class="seg fs-seg">${Object.entries(FS).map(([k,[l,px]])=>`<button class="${(db.fontSize||'md')===k?'on':''}" onclick="setFont('${k}')">${l}</button>`).join('')}</div>
     <div class="quote" style="margin:0">오늘 읽은 한 장이 내일의 나를 만든다.</div></div>

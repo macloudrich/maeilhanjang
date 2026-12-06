@@ -8,6 +8,7 @@
 ## 구성
 - `index.html` 앱 전체 (HTML/CSS/JS)
 - `manifest.webmanifest`, `sw.js`, `icon.svg` 설치와 오프라인용 파일
+- `vendor/` 바코드 인식 라이브러리 (barcode-detector, zxing-wasm, MIT 라이선스)
 - `search-proxy/worker.js` 카카오 책 검색 중계 서버 (Cloudflare Worker)
   - 비밀 변수 `KAKAO_KEY`: 카카오 REST API 키 (저장소에 넣지 않습니다)
   - 변수 `ALLOWED_ORIGINS`: `https://macloudrich.github.io`
