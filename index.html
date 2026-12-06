@@ -139,7 +139,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
-const SEARCH_PROXY='';
+const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
 let db=load();
 const FS={sm:['작게',14.5],md:['보통',16],lg:['크게',17.5],xl:['아주 크게',19.5]};
