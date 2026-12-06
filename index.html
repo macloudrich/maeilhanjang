@@ -287,6 +287,18 @@ async function doSearch(q){
   $('#results').innerHTML=resultsHTML();
   $('#sstat').textContent=res.length?`검색 결과 ${res.length}건`:'찾지 못했어요. 직접 입력해 주세요.';
 }
+/* ISBN으로 전체 쪽수 찾기: 알라딘(중계 서버) → Open Library → Google Books */
+async function findPages(isbn){isbn=String(isbn||'').replace(/[^0-9X]/gi,'');if(!isbn)return 0;
+  const tries=[
+    async()=>SEARCH_PROXY?(await (await fetch(`${SEARCH_PROXY}/pages?isbn=${isbn}`)).json()).pages:0,
+    async()=>{const j=await (await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`)).json();return (j['ISBN:'+isbn]||{}).number_of_pages||0},
+    async()=>{const j=await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`)).json();return (j.items&&j.items[0].volumeInfo.pageCount)||0}];
+  for(const t of tries){try{const n=+(await t());if(n>0)return n}catch(e){}}
+  return 0}
+async function autoPages(){const f=$('#ef');if(!f)return;const isbn=f.isbn.value.trim();const st=$('#pgstat');
+  if(!isbn){st.textContent='ISBN이 있어야 쪽수를 찾을 수 있어요';return}
+  st.textContent='쪽수 찾는 중…';const n=await findPages(isbn);if(!$('#ef'))return;
+  if(n){if(!f.pages.value)f.pages.value=n;st.textContent=`쪽수를 찾아 채웠어요 (${n}쪽)`}else st.textContent='쪽수를 찾지 못했어요. 직접 입력해 주세요'}
 function pickResult(i){const r=ui.results[i];
   const dup=db.books.find(b=>(r.isbn&&b.isbn===r.isbn)||b.title===r.title);
   openEdit(null,{...r},dup);
@@ -305,11 +317,13 @@ function openEdit(id,pre,dup){
     <div class="field"><label>저자</label><input type="text" name="authors" value="${esc(b.authors)}"></div>
     <div class="row"><div class="field" style="flex:1"><label>출판사</label><input type="text" name="publisher" value="${esc(b.publisher)}"></div>
       <div class="field" style="width:110px"><label>전체 쪽수</label><input type="number" name="pages" min="0" value="${esc(b.pages||'')}"></div></div>
+    <div class="row between" style="margin:-4px 0 10px"><span class="muted" id="pgstat"></span><button type="button" class="iconbtn" onclick="autoPages()">쪽수 찾기</button></div>
     <div class="field"><label>ISBN</label><input type="text" name="isbn" value="${esc(b.isbn)}"></div>
     <div class="field"><label>표지 이미지 주소 (선택)</label><input type="text" name="cover" value="${esc(b.cover)}"></div>
     ${id?'':`<div class="field"><label>상태</label><div class="seg" id="st">${Object.entries(STATUS).map(([k,l])=>`<button type="button" data-k="${k}" class="${b.status===k?'on':''}">${l}</button>`).join('')}</div></div>`}
     <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">저장</button></div>
    </form>`);
+  if(!b.pages&&b.isbn)autoPages();
   let st=b.status;
   const seg=$('#st');if(seg)seg.onclick=e=>{const k=e.target.dataset.k;if(!k)return;st=k;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k))};
   $('#ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);

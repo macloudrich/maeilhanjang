@@ -11,3 +11,4 @@
 - `search-proxy/worker.js` 카카오 책 검색 중계 서버 (Cloudflare Worker)
   - 비밀 변수 `KAKAO_KEY`: 카카오 REST API 키 (저장소에 넣지 않습니다)
   - 변수 `ALLOWED_ORIGINS`: `https://macloudrich.github.io`
+  - (선택) 비밀 변수 `ALADIN_KEY`: 알라딘 TTB 키. 넣으면 ISBN으로 국내 도서 쪽수를 정확히 찾아요.
