@@ -2,6 +2,7 @@
 // - 카카오 REST API 키는 Cloudflare 비밀 변수 KAKAO_KEY 에만 저장합니다.
 // - ALLOWED_ORIGINS 에 적힌 주소(앱 주소)에서 온 요청만 받습니다. 예: https://macloudrich.github.io
 // - 같은 검색어는 하루 동안 캐시해서 카카오 호출 횟수를 줄입니다.
+// - /img?u= 는 카카오 표지 이미지를 독서 카드에 그릴 수 있게 중계합니다(카카오·다음 이미지 주소만 허용).
 // - (선택) 비밀 변수 ALADIN_KEY 에 알라딘 TTB 키를 넣으면 /pages?isbn= 으로 쪽수를 알려 줍니다.
 export default {
   async fetch(req, env, ctx) {
@@ -16,6 +17,7 @@ export default {
     const url = new URL(req.url);
     const json0 = { ...cors, 'Content-Type': 'application/json; charset=utf-8' };
     if (url.pathname === '/pages') return pages(url, env, ctx, json0);
+    if (url.pathname === '/img') return img(url, cors);
     if (url.pathname !== '/search') return new Response('not found', { status: 404, headers: cors });
     const query = (url.searchParams.get('query') || '').trim().slice(0, 100);
     const json = { ...cors, 'Content-Type': 'application/json; charset=utf-8' };
@@ -65,4 +67,16 @@ async function pages(url, env, ctx, headers) {
   const body = JSON.stringify({ pages: n });
   if (n) ctx.waitUntil(cache.put(key, new Response(body, { headers: { 'Cache-Control': 'public, max-age=2592000' } })));
   return new Response(body, { headers });
+}
+
+// 표지 이미지 중계: 독서 카드(캔버스)에 그리려면 CORS 헤더가 필요해서 거쳐 갑니다.
+async function img(url, cors) {
+  let target;
+  try { target = new URL(url.searchParams.get('u') || ''); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
+  const okHost = /(^|\.)(kakaocdn\.net|daumcdn\.net|aladin\.co\.kr|covers\.openlibrary\.org|books\.google\.com)$/.test(target.hostname);
+  if (target.protocol !== 'https:' || !okHost) return new Response('host not allowed', { status: 403, headers: cors });
+  const r = await fetch(target, { cf: { cacheTtl: 2592000, cacheEverything: true } });
+  const type = r.headers.get('Content-Type') || '';
+  if (!r.ok || !type.startsWith('image/')) return new Response('not image', { status: 502, headers: cors });
+  return new Response(r.body, { headers: { ...cors, 'Content-Type': type, 'Cache-Control': 'public, max-age=2592000' } });
 }

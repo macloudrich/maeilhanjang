@@ -615,8 +615,11 @@ function openCardMaker(){const now=new Date();const Y=ui.statYear;const m=(Y===n
 async function shareCard(){const c=window._card;if(!c)return;const file=new File([c.blob],c.name,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'매일한장 독서 카드'});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download=c.name;a.click();toast('이미지를 저장했어요')}
-function loadImg(src){return new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';
-  i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src.replace(/^http:/,'https:');setTimeout(()=>ok(null),6000)})}
+async function loadImg(src){if(!src)return null;src=src.replace(/^http:/,'https:');
+  if(SEARCH_PROXY){const v=await loadImg1(`${SEARCH_PROXY}/img?u=${encodeURIComponent(src)}`);if(v)return v}
+  return loadImg1(src)}
+function loadImg1(src){return new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';
+  i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;setTimeout(()=>ok(null),6000)})}
 function rr(x,c,X,Y,W,H,R){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H);x.fillStyle=c;x.fill()}
 function wrapText(x,t,X,Y,W,lh,maxL){const out=[];let line='';for(const ch of t.replace(/\s+/g,' ')){if(x.measureText(line+ch).width>W&&line){out.push(line);line=ch}else line+=ch}
   if(line)out.push(line);const L=out.slice(0,maxL);if(out.length>maxL)L[maxL-1]=L[maxL-1].slice(0,-1)+'…';L.forEach((l,i)=>x.fillText(l,X,Y+i*lh));return L.length}
