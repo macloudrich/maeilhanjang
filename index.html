@@ -526,12 +526,18 @@ function bindSwipe(el){if(!el)return;let x0=null,y0=0,t0=0;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800){el._swiped=Date.now();shiftMonth(dx<0?1:-1)}},{passive:true});
   el.addEventListener('click',e=>{if(el._swiped&&Date.now()-el._swiped<400){e.stopPropagation();e.preventDefault()}},true)}
 function monthCounts(Y){const c=Array(12).fill(0);const m=dayMap();Object.keys(m).forEach(k=>{if(k.startsWith(Y+'-'))c[+k.slice(5,7)-1]++});return c}
-function openYM(){const base=ui.calMonth||new Date();let Y=base.getFullYear();const curM=base.getMonth(),now=new Date();
-  const years=[...readDateSet()].map(d=>+d.slice(0,4));const minY=Math.min(now.getFullYear()-1,...years),maxY=now.getFullYear()+1;
-  const draw=()=>{const c=monthCounts(Y);$('#ymbody').innerHTML=`<div class="row between"><button class="btn ghost small" ${Y<=minY?'disabled':''} onclick="window._ymY(-1)">‹</button>
-     <b style="font-size:1.15rem">${Y}년</b><button class="btn ghost small" ${Y>=maxY?'disabled':''} onclick="window._ymY(1)">›</button></div>
+function openYM(){const base=ui.calMonth||new Date();let Y=base.getFullYear(),mode='m';const curM=base.getMonth(),now=new Date();
+  const years=[...readDateSet()].map(d=>+d.slice(0,4)).filter(Boolean);const minY=Math.min(1980,...years),maxY=now.getFullYear()+1;
+  const yearCount=y=>[...readDateSet()].filter(d=>d.startsWith(y+'-')).length;
+  const draw=()=>{if(mode==='y'){const ys=[];for(let y=maxY;y>=minY;y--)ys.push(y);
+      $('#ymbody').innerHTML=`<p class="muted" style="margin:0 0 8px">연도를 고르세요</p><div class="mgrid" id="ylist" style="max-height:46vh;overflow:auto;padding:4px">${ys.map(y=>{const n=yearCount(y);
+        return`<button class="${y===Y?'on':''} ${y===now.getFullYear()?'now':''}" onclick="window._ymSetY(${y})">${y}<small>${n?n+'일':'&nbsp;'}</small></button>`}).join('')}</div>`;
+      const on=$('#ylist .on');if(on)on.scrollIntoView({block:'center'});return}
+    const c=monthCounts(Y);$('#ymbody').innerHTML=`<div class="row between"><button class="btn ghost small" ${Y<=minY?'disabled':''} onclick="window._ymY(-1)" aria-label="이전 해">‹</button>
+     <button class="ymbtn" onclick="window._ymMode()">${Y}년</button><button class="btn ghost small" ${Y>=maxY?'disabled':''} onclick="window._ymY(1)" aria-label="다음 해">›</button></div>
     <div class="mgrid">${c.map((n,i)=>`<button class="${Y===base.getFullYear()&&i===curM?'on':''} ${Y===now.getFullYear()&&i===now.getMonth()?'now':''}" onclick="window._ymPick(${i})">${i+1}월<small>${n?n+'일':'&nbsp;'}</small></button>`).join('')}</div>`};
   window._ymY=d=>{Y=Math.max(minY,Math.min(maxY,Y+d));draw()};
+  window._ymMode=()=>{mode='y';draw()};window._ymSetY=y=>{Y=y;mode='m';draw()};
   window._ymPick=i=>{const cur=ui.calMonth||new Date();ui.calAnim=(Y*12+i)<(cur.getFullYear()*12+cur.getMonth())?'slide-r':'slide-l';ui.calMonth=new Date(Y,i,1);closeModal();render()};
   modal(`<h3>연도와 월 고르기</h3><div id="ymbody"></div>
    <div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" style="flex:1" onclick="ui.calMonth=null;closeModal();render()">이번 달로</button><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);draw()}
