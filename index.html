@@ -177,6 +177,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
+const APP_VERSION='2026.12.07-2';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
@@ -724,7 +725,7 @@ function settings(){
     <div class="row"><input type="number" id="dg" min="0" value="${db.dailyGoal||''}" placeholder="예: 20"><span class="muted" style="flex-shrink:0">쪽</span>
     <button class="btn" onclick="db.dailyGoal=+$('#dg').value||0;save();toast('저장했어요')">저장</button></div></div>
    <div class="card"><b>정보</b><p class="muted">책 ${db.books.length}권 · 문장 ${db.books.reduce((s,b)=>s+b.quotes.length,0)}개 · 메모 ${db.books.reduce((s,b)=>s+b.memos.length,0)}개<br>
-    영문 이름: A Page a Day<br>책 검색: 카카오 책 검색 → Google Books → Open Library 순서로 찾아요.</p></div>`;
+    영문 이름: A Page a Day · 버전 ${APP_VERSION}<br>책 검색: 카카오 책 검색 → Google Books → Open Library 순서로 찾아요.</p></div>`;
 }
 function backupSummary(d){const bs=d.books||[];return `책 ${bs.length}권 · 문장 ${bs.reduce((s,b)=>s+(b.quotes||[]).length,0)}개 · 메모 ${bs.reduce((s,b)=>s+(b.memos||[]).length,0)}개 · 기록 ${bs.reduce((s,b)=>s+(b.logs||[]).length,0)}건`}
 function daysSince(d){return d?Math.floor((new Date(today())-new Date(d))/864e5):Infinity}
@@ -774,7 +775,11 @@ function importData(f){if(!f)return;if(f.size>20*1024*1024)return toast('파일�
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route().p==='library')render()});
 
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded&&!document.querySelector('.modal-bg')){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()});setInterval(()=>r.update(),30*60*1000)}).catch(()=>{})}
 </script>
 </body>
 </html>
