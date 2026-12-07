@@ -149,6 +149,10 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .themes button i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 6px}
 .themes button.on{outline:2.5px solid var(--ink);color:var(--ink)}
 .cardprev{width:100%;border-radius:16px;box-shadow:var(--shadow);display:block}
+.storelist{display:grid;gap:8px}
+.storelist a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;font-weight:700}
+.storelist a span{color:var(--sub);font-weight:500;font-size:.8rem}
+.result .sbtn{align-self:center;flex-shrink:0}
 .fs-seg button{font-weight:700;white-space:nowrap;font-size:13px}
 </style>
 </head>
@@ -299,7 +303,8 @@ function resultsHTML(){return ui.results.map((r,i)=>`
   <div class="result" onclick="pickResult(${i})">
    ${r.cover?`<img src="${esc(r.cover)}" referrerpolicy="no-referrer" loading="lazy">`:'<div class="ph"></div>'}
    <div class="meta"><b>${esc(r.title)}</b><div class="muted">${esc(r.authors)}</div>
-   <div class="muted">${esc(r.publisher||'')} ${r.year?'· '+esc(r.year):''} ${r.pages?'· '+r.pages+'쪽':''}</div></div></div>`).join('')}
+   <div class="muted">${esc(r.publisher||'')} ${r.year?'· '+esc(r.year):''} ${r.pages?'· '+r.pages+'쪽':''}</div></div>
+   <button class="btn ghost small sbtn" onclick="event.stopPropagation();storeSheet(${attrJ({isbn:r.isbn,title:r.title,authors:r.authors,url:r.url||''})})">서점</button></div>`).join('')}
 async function doSearch(q){
   q=q.trim();if(!q)return;ui.searchQ=q;$('#sstat').textContent='검색 중…';
   const isbn=q.replace(/[-\s]/g,'');const isIsbn=/^\d{10}(\d{3})?$/.test(isbn);
@@ -310,7 +315,7 @@ async function doSearch(q){
         :await fetch(`https://dapi.kakao.com/v3/search/book?${qs}`,{headers:{Authorization:'KakaoAK '+db.kakaoKey}});
       const j=await r.json();
       res=(j.documents||[]).map(d=>({title:d.title,authors:(d.authors||[]).join(', '),publisher:d.publisher||'',year:(d.datetime||'').slice(0,4),
-        pages:0,isbn:(d.isbn||'').split(' ').pop(),cover:d.thumbnail||'',description:d.contents||''}));
+        pages:0,isbn:(d.isbn||'').split(' ').pop(),cover:d.thumbnail||'',description:d.contents||'',url:d.url||''}));
     }catch(e){}
   }
   if(!res.length)try{
@@ -412,6 +417,7 @@ function bookView(id){
     <div style="min-width:0"><h2>${esc(b.title)}</h2><div class="muted">${esc(b.authors)}</div>
      <div class="muted">${[esc(b.publisher),b.pages?b.pages+'쪽':''].filter(Boolean).join(' · ')}</div>
      ${(b.tags||[]).length?`<div class="tagrow">${b.tags.map(t=>`<button class="tag" onclick="ui.tag=${attrJ(t)};ui.filter='all';go('library')"># ${esc(t)}</button>`).join('')}</div>`:''}
+     <button class="btn ghost small" style="margin-top:8px" onclick="storeSheet(${attrJ({isbn:b.isbn,title:b.title,authors:b.authors})})">서점에서 자세히 보기</button>
      <div class="muted" style="margin-top:6px">${b.startDate?'시작 '+b.startDate:''}${b.endDate?'<br>완독 '+b.endDate:''}</div></div></div>
    <div class="seg">${Object.entries(STATUS).map(([k,l])=>`<button class="${b.status===k?'on':''}" onclick="setStatus('${id}','${k}')">${l}</button>`).join('')}</div>
    ${b.status!=='want'?`<div class="card">
@@ -648,6 +654,17 @@ async function makeCard(Y,M){await document.fonts.ready;const pre=M?`${Y}-${Stri
     x.fillStyle='#8a8f98';x.font=`500 28px ${F}`;x.fillText(`『${q.b.title}』${q.page?' p.'+q.page:''}`,100,qy+222)}
   x.fillStyle='#a0a4ab';x.font=`600 26px ${F}`;x.textAlign='right';x.fillText('macloudrich.github.io/maeilhanjang',W-72,H-48);
   return await new Promise(ok=>c.toBlob(ok,'image/png'))}
+
+/* ===== 서점에서 자세히 보기 ===== */
+const STORES=[['교보문고',q=>`https://search.kyobobook.co.kr/search?keyword=${q}`],['영풍문고',q=>`https://www.ypbooks.co.kr/search/total?word=${q}`],
+  ['알라딘',q=>`https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=${q}`],['예스24',q=>`https://www.yes24.com/product/search?domain=ALL&query=${q}`]];
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function storeSheet(o){const isbn=String(o.isbn||'').replace(/[^0-9X]/gi,'');const q=encodeURIComponent(isbn||`${o.title} ${(o.authors||'').split(',')[0]}`.trim());
+  const links=STORES.map(([n,f])=>[n,f(q)]);if(o.url&&/^https:\/\//.test(o.url))links.push(['다음 책 정보',o.url]);
+  modal(`<h3>서점에서 자세히 보기</h3><p class="muted" style="margin-top:-6px">『${esc(o.title)}』 ${isbn?'ISBN으로':'제목으로'} 찾아요.</p>
+   <div class="storelist">${links.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}<span>열기 ›</span></a>`).join('')}</div>
+   <p class="muted" style="margin-top:12px">${isStandalone()?'앱 위에 서점 화면이 열려요. 다 보시면 <b>완료</b>나 <b>닫기(✕)</b>를 누르면 매일한장으로 돌아와요.':'새 탭으로 열려요. 탭을 닫으면 매일한장으로 돌아와요. 홈 화면에 설치해서 쓰면 앱 위에 창처럼 열려요.'}</p>
+   <button class="btn ghost" style="width:100%;margin-top:6px" onclick="closeModal()">닫기</button>`)}
 
 /* ===== 설정 / 백업 ===== */
 function settings(){
