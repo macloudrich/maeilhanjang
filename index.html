@@ -272,7 +272,10 @@ function library(){
   const years=[...new Set(db.books.filter(b=>b.status==='done'&&b.endDate).map(b=>b.endDate.slice(0,4)))].sort().reverse();
   if(f==='done'&&ui.year)list=list.filter(b=>(b.endDate||'').startsWith(ui.year));
   list=[...list].sort(f==='done'?(a,b)=>(b.endDate||'').localeCompare(a.endDate||''):(a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const nb=db.books.length&&daysSince(db.lastBackup)>=30&&db.snoozeBackup!==today();
   $('#app').innerHTML=`${todayCard()}
+   ${nb?`<div class="card row between" style="padding:14px 16px"><span style="font-size:.88rem">${db.lastBackup?`백업한 지 ${daysSince(db.lastBackup)}일 지났어요`:'아직 백업한 적이 없어요'}</span>
+     <span class="row" style="gap:4px"><button class="iconbtn" onclick="db.snoozeBackup=today();save();render()">나중에</button><button class="btn small" onclick="exportData()">백업</button></span></div>`:''}
    <div class="chips">${[['reading','읽는 중'],['want','읽고 싶은'],['done','완독'],['stop','중단'],['all','전체']].map(([k,l])=>
      `<button class="chip ${f===k?'on':''}" onclick="ui.filter='${k}';render()">${l} ${counts[k]}</button>`).join('')}</div>
    ${f==='done'&&years.length?`<div class="chips sub"><button class="chip ${!ui.year?'on':''}" onclick="ui.year='';render()">모든 해</button>${years.map(y=>`<button class="chip ${ui.year===y?'on':''}" onclick="ui.year='${y}';render()">${y}년</button>`).join('')}</div>`:''}
@@ -675,23 +678,59 @@ function settings(){
    <div class="card"><b>글자 크기</b><p class="muted">앱 전체 글자 크기를 바꿔요.</p>
     <div class="seg fs-seg">${Object.entries(FS).map(([k,[l,px]])=>`<button class="${(db.fontSize||'md')===k?'on':''}" onclick="setFont('${k}')">${l}</button>`).join('')}</div>
     <div class="quote" style="margin:0">오늘 읽은 한 장이 내일의 나를 만든다.</div></div>
-   <div class="card"><b>백업</b><p class="muted">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 기기를 바꾸면 사라지니, 가끔 백업 파일을 내보내 두세요.</p>
-    <div class="row"><button class="btn" onclick="exportData()">백업 내보내기</button>
-    <label class="btn ghost" style="cursor:pointer">불러오기<input type="file" accept=".json,application/json" hidden onchange="importData(this.files[0])"></label></div>
-    <p class="muted">마지막 백업: ${db.lastBackup||'없음'}</p></div>
+   <div class="card"><b>백업</b><p class="muted">기록은 이 기기에만 저장돼요. 백업 파일을 iCloud Drive, 카카오톡 "나에게 보내기", 메일 등에 보관해 두면 폰을 바꾸거나 데이터가 지워져도 되살릴 수 있어요.</p>
+    <div class="row"><button class="btn" style="flex:1" onclick="exportData()">백업 내보내기</button>
+    <label class="btn ghost" style="flex:1;text-align:center;cursor:pointer">백업 불러오기<input type="file" accept=".json,application/json,text/plain" hidden onchange="importData(this.files[0]);this.value=''"></label></div>
+    <p class="muted">마지막 백업: ${db.lastBackup?`${db.lastBackup} (${daysSince(db.lastBackup)}일 전)`:'아직 없음'} · 지금 기록: ${backupSummary(db)}</p></div>
    <div class="card"><b>하루 목표</b><p class="muted">하루에 읽을 쪽수를 정하면 홈 화면에 오늘 진행이 보여요. 0이면 "하루 한 번이라도 읽기"가 목표예요.</p>
     <div class="row"><input type="number" id="dg" min="0" value="${db.dailyGoal||''}" placeholder="예: 20"><span class="muted" style="flex-shrink:0">쪽</span>
     <button class="btn" onclick="db.dailyGoal=+$('#dg').value||0;save();toast('저장했어요')">저장</button></div></div>
    <div class="card"><b>정보</b><p class="muted">책 ${db.books.length}권 · 문장 ${db.books.reduce((s,b)=>s+b.quotes.length,0)}개 · 메모 ${db.books.reduce((s,b)=>s+b.memos.length,0)}개<br>
     영문 이름: A Page a Day<br>책 검색: 카카오 책 검색 → Google Books → Open Library 순서로 찾아요.</p></div>`;
 }
-function exportData(){db.lastBackup=today();save();
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));
-  a.download=`maeilhanjang-backup-${today()}.json`;a.click();toast('백업 파일을 저장했어요')}
-function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.books))throw 0;
-  modal(`<h3>백업을 불러올까요?</h3><p class="muted">책 ${d.books.length}권이 들어 있어요. 지금 기록은 백업 내용으로 바뀌어요.</p>
-   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" id="imp">불러오기</button></div>`);
-  $('#imp').onclick=()=>{db=d;save();closeModal();go('library');toast('불러왔어요')}}catch(e){toast('올바른 백업 파일이 아니에요')}};r.readAsText(f)}
+function backupSummary(d){const bs=d.books||[];return `책 ${bs.length}권 · 문장 ${bs.reduce((s,b)=>s+(b.quotes||[]).length,0)}개 · 메모 ${bs.reduce((s,b)=>s+(b.memos||[]).length,0)}개 · 기록 ${bs.reduce((s,b)=>s+(b.logs||[]).length,0)}건`}
+function daysSince(d){return d?Math.floor((new Date(today())-new Date(d))/864e5):Infinity}
+async function exportData(){const payload={app:'maeilhanjang',format:1,exportedAt:new Date().toISOString(),data:db};
+  const name=`maeilhanjang-backup-${today()}.json`;const blob=new Blob([JSON.stringify(payload,null,1)],{type:'application/json'});
+  const file=new File([blob],name,{type:'application/json'});let shared=false;
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){
+    try{await navigator.share({files:[file],title:'매일한장 백업'});shared=true}catch(e){if(e.name==='AbortError')return toast('백업을 취소했어요')}}
+  if(!shared){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+  db.lastBackup=today();save();render();toast(shared?'백업 파일을 보냈어요':'백업 파일을 저장했어요')}
+const arr=v=>Array.isArray(v)?v:[];const str=v=>typeof v==='string'?v:(v==null?'':String(v));const num=v=>Number.isFinite(+v)?+v:0;
+const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v);
+function cleanBackup(raw){const d=raw&&raw.app==='maeilhanjang'&&raw.data?raw.data:raw;
+  if(!d||typeof d!=='object'||!Array.isArray(d.books))throw new Error('책 목록이 없는 파일이에요');
+  const books=d.books.filter(b=>b&&typeof b==='object'&&str(b.title).trim()).map(b=>({
+    id:str(b.id)||uid(),title:str(b.title).trim(),authors:str(b.authors),publisher:str(b.publisher),pages:num(b.pages),isbn:str(b.isbn),cover:/^https:\/\//.test(str(b.cover))?str(b.cover):'',
+    description:str(b.description),status:STATUS[b.status]?b.status:'want',currentPage:num(b.currentPage),rating:Math.max(0,Math.min(5,num(b.rating))),review:str(b.review),
+    startDate:isDate(b.startDate)?b.startDate:'',endDate:isDate(b.endDate)?b.endDate:'',tags:arr(b.tags).map(str).filter(Boolean).slice(0,10),
+    logs:arr(b.logs).filter(l=>l&&isDate(l.date)).map(l=>({date:l.date,page:num(l.page),read:num(l.read)})),
+    quotes:arr(b.quotes).filter(q=>q&&str(q.text)).map(q=>({id:str(q.id)||uid(),text:str(q.text),page:q.page?num(q.page):'',note:str(q.note),date:isDate(q.date)?q.date:today()})),
+    memos:arr(b.memos).filter(m=>m&&str(m.text)).map(m=>({id:str(m.id)||uid(),text:str(m.text),date:isDate(m.date)?m.date:today()})),
+    createdAt:num(b.createdAt)||Date.now(),updatedAt:num(b.updatedAt)||Date.now()}));
+  if(d.books.length&&!books.length)throw new Error('읽을 수 있는 책 기록이 없어요');
+  return{books,checkins:arr(d.checkins).filter(isDate),dailyGoal:num(d.dailyGoal),goal:num(d.goal),fontSize:FS[d.fontSize]?d.fontSize:undefined,
+    theme:THEMES[d.theme]?d.theme:undefined,kakaoKey:undefined,lastBackup:isDate(d.lastBackup)?d.lastBackup:undefined}}
+function mergeInto(cur,inc){const out=JSON.parse(JSON.stringify(cur));const byId=new Map(out.books.map(b=>[b.id,b]));let added=0,updated=0;
+  for(const b of inc.books){const ex=byId.get(b.id)||out.books.find(x=>x.isbn&&x.isbn===b.isbn&&b.isbn);
+    if(!ex){out.books.push(b);added++;continue}
+    const old={quotes:ex.quotes||[],memos:ex.memos||[],logs:ex.logs||[]};
+    if((b.updatedAt||0)>(ex.updatedAt||0)){const keep=ex.id;Object.assign(ex,b,{id:keep,quotes:[],memos:[],logs:[]});updated++}else{ex.quotes=[];ex.memos=[];ex.logs=[]}
+    for(const k of ['quotes','memos']){const seen=new Set();[...old[k],...b[k]].forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);ex[k].push(x)}})}
+    const ld=new Set();[...old.logs,...b.logs].forEach(l=>{const key=l.date+'|'+l.page;if(!ld.has(key)){ld.add(key);ex.logs.push(l)}});ex.logs.sort((a,c)=>a.date.localeCompare(c.date))}
+  out.checkins=[...new Set([...(out.checkins||[]),...inc.checkins])].sort();
+  return{out,added,updated}}
+function importData(f){if(!f)return;if(f.size>20*1024*1024)return toast('파일이 너무 커요');const r=new FileReader();
+  r.onload=()=>{let inc;try{inc=cleanBackup(JSON.parse(r.result))}catch(e){return modal(`<h3>불러올 수 없는 파일이에요</h3><p class="muted">${esc(e.message&&e.message.length<60?e.message:'매일한장 백업 파일(.json)이 맞는지 확인해 주세요.')}</p><button class="btn" style="width:100%" onclick="closeModal()">확인</button>`)}
+    modal(`<h3>백업을 불러올까요?</h3>
+     <div class="card" style="margin-bottom:10px"><b style="font-size:.84rem">백업 파일</b><p class="muted" style="margin:4px 0 0">${backupSummary(inc)}${inc.lastBackup?`<br>백업한 날: ${inc.lastBackup}`:''}</p></div>
+     <div class="card"><b style="font-size:.84rem">지금 이 기기</b><p class="muted" style="margin:4px 0 0">${backupSummary(db)}</p></div>
+     <p class="muted"><b>합치기</b>는 지금 기록을 지우지 않고 백업에만 있는 책과 문장을 더해요. 같은 책은 더 최근에 고친 쪽을 남겨요.<br><b>덮어쓰기</b>는 지금 기록을 지우고 백업 내용으로 바꿔요. 되돌릴 수 없어요.</p>
+     <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" onclick="closeModal()">취소</button><button class="btn ghost" style="flex:1" id="impM">합치기</button><button class="btn danger" style="flex:1" id="impR">덮어쓰기</button></div>`);
+    $('#impM').onclick=()=>{const {out,added,updated}=mergeInto(db,inc);db=out;save();closeModal();go('library');render();toast(`합쳤어요: 새 책 ${added}권, 갱신 ${updated}권`)};
+    $('#impR').onclick=()=>{const keep={kakaoKey:db.kakaoKey};db=Object.assign({},inc,keep);Object.keys(db).forEach(k=>db[k]===undefined&&delete db[k]);save();applyFont();applyTheme();closeModal();go('library');render();toast('백업으로 바꿨어요')}};
+  r.onerror=()=>toast('파일을 읽지 못했어요');r.readAsText(f)}
 
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route().p==='library')render()});
