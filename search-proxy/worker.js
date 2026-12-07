@@ -3,7 +3,7 @@
 // - ALLOWED_ORIGINS 에 적힌 주소(앱 주소)에서 온 요청만 받습니다. 예: https://macloudrich.github.io
 // - 같은 검색어는 하루 동안 캐시해서 카카오 호출 횟수를 줄입니다.
 // - /img?u= 는 카카오 표지 이미지를 독서 카드에 그릴 수 있게 중계합니다(카카오·다음 이미지 주소만 허용).
-// - (선택) 비밀 변수 ALADIN_KEY 에 알라딘 TTB 키를 넣으면 /pages?isbn= 으로 쪽수를 알려 줍니다.
+// - (선택) 비밀 변수 NL_KEY 에 국립중앙도서관 Open API 인증키를 넣으면 /pages?isbn= 으로 국내 도서 쪽수를 알려 줍니다.
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
@@ -43,27 +43,32 @@ export default {
   }
 };
 
-// ISBN으로 전체 쪽수 찾기 (알라딘 TTB API). 결과: {"pages": 216} 또는 {"pages": 0}
+// ISBN으로 전체 쪽수 찾기. 결과: {"pages": 216} 또는 {"pages": 0}
+// 국립중앙도서관 ISBN 서지정보 API (비밀 변수 NL_KEY). 알라딘 OpenAPI는 2026-10-30 종료되어 쓰지 않습니다.
 async function pages(url, env, ctx, headers) {
   const isbn = (url.searchParams.get('isbn') || '').replace(/[^0-9X]/gi, '');
-  if (!env.ALADIN_KEY || !/^(\d{9}[\dX]|\d{13})$/i.test(isbn)) return new Response('{"pages":0}', { headers });
-  const api = new URL('https://www.aladin.co.kr/ttb/api/ItemLookUp.aspx');
-  api.searchParams.set('ttbkey', env.ALADIN_KEY);
-  api.searchParams.set('itemIdType', isbn.length === 13 ? 'ISBN13' : 'ISBN');
-  api.searchParams.set('ItemId', isbn);
-  api.searchParams.set('output', 'js');
-  api.searchParams.set('Version', '20131101');
+  if (!/^(\d{9}[\dX]|\d{13})$/i.test(isbn)) return new Response('{"pages":0}', { headers });
   const cache = caches.default;
   const key = new Request('https://cache.local/pages/' + isbn);
-  let hit = await cache.match(key);
+  const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { headers });
   let n = 0;
-  try {
-    const r = await fetch(api);
-    const t = (await r.text()).trim().replace(/;$/, '');
-    const j = JSON.parse(t);
-    n = +(j.item && j.item[0] && j.item[0].subInfo && j.item[0].subInfo.itemPage) || 0;
-  } catch (e) { n = 0; }
+  if (env.NL_KEY) {
+    try {
+      const api = new URL('https://www.nl.go.kr/seoji/SearchApi.do');
+      api.searchParams.set('cert_key', env.NL_KEY);
+      api.searchParams.set('result_style', 'json');
+      api.searchParams.set('page_no', '1');
+      api.searchParams.set('page_size', '5');
+      api.searchParams.set('isbn', isbn);
+      const j = await (await fetch(api)).json();
+      for (const d of (j.docs || [])) {
+        const m = String(d.PAGE || '').match(/\d{2,5}/);
+        if (m && String(d.EA_ISBN || isbn).replace(/[^0-9X]/gi, '') === isbn) { n = +m[0]; break; }
+        if (m && !n) n = +m[0];
+      }
+    } catch (e) { n = 0; }
+  }
   const body = JSON.stringify({ pages: n });
   if (n) ctx.waitUntil(cache.put(key, new Response(body, { headers: { 'Cache-Control': 'public, max-age=2592000' } })));
   return new Response(body, { headers });
