@@ -153,6 +153,18 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .storelist a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;font-weight:700}
 .storelist a span{color:var(--sub);font-weight:500;font-size:.8rem}
 .result .sbtn{align-self:center;flex-shrink:0}
+.cal{touch-action:pan-y}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.ymbtn{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:8px 16px;font-weight:800;font-size:1rem;cursor:pointer;color:var(--ink)}
+.ymbtn::after{content:" ▾";color:var(--sub);font-size:.8em}
+.cal.slide-l{animation:slideL .22s ease-out}.cal.slide-r{animation:slideR .22s ease-out}
+@keyframes slideL{from{transform:translateX(40px);opacity:.3}}@keyframes slideR{from{transform:translateX(-40px);opacity:.3}}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.mgrid button{position:relative;border:0;border-radius:14px;padding:14px 0;background:var(--card);box-shadow:var(--shadow);font-weight:700;cursor:pointer;color:var(--ink)}
+.mgrid button.on{background:var(--accent);color:var(--accent-ink)}
+.mgrid button.now{outline:2px solid var(--accent);outline-offset:-2px}
+.mgrid button i{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--accent2)}
+.mgrid button small{display:block;font-size:.62rem;font-weight:600;color:var(--sub);margin-top:2px}.mgrid button.on small{color:inherit;opacity:.8}
 .fs-seg button{font-weight:700;white-space:nowrap;font-size:13px}
 </style>
 </head>
@@ -498,13 +510,33 @@ function calendar(){
     cells+=`<div class="d ${e?'has':''} ${k===t?'today':''}" onclick="showDay('${k}')">${d}
       ${e&&e.done.length&&cov.cover?`<img src="${esc(cov.cover)}" referrerpolicy="no-referrer">`:e?'<span class="dot"></span>':''}</div>`}
   $('#app').innerHTML=`
-   <div class="row between" style="margin-bottom:10px"><button class="btn ghost small" onclick="shiftMonth(-1)">‹</button>
-    <b>${y}년 ${mo+1}월</b><button class="btn ghost small" onclick="shiftMonth(1)">›</button></div>
-   <div class="cal">${['일','월','화','수','목','금','토'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>
-   <p class="muted" style="text-align:center;margin-top:12px">이번 달 ${readDays}일 기록 · 완독 ${doneCnt}권</p>
+   <div class="calhead"><button class="btn ghost small" onclick="shiftMonth(-1)" aria-label="이전 달">‹</button>
+    <div class="row" style="gap:6px"><button class="ymbtn" onclick="openYM()">${y}년 ${mo+1}월</button>
+    ${isThisMonth(y,mo)?'':`<button class="btn ghost small" onclick="ui.calMonth=null;render()">이번 달</button>`}</div>
+    <button class="btn ghost small" onclick="shiftMonth(1)" aria-label="다음 달">›</button></div>
+   <div class="cal ${ui.calAnim||''}" id="calgrid">${['일','월','화','수','목','금','토'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>
+   <p class="muted" style="text-align:center;margin-top:12px">이 달 ${readDays}일 기록 · 완독 ${doneCnt}권<br><span style="font-size:.72rem">좌우로 밀면 달이 넘어가요</span></p>
    <div id="dayinfo"></div>`;
+  ui.calAnim='';bindSwipe($('#calgrid'));
 }
-function shiftMonth(n){const b=ui.calMonth||new Date();ui.calMonth=new Date(b.getFullYear(),b.getMonth()+n,1);render()}
+function isThisMonth(y,m){const n=new Date();return n.getFullYear()===y&&n.getMonth()===m}
+function bindSwipe(el){if(!el)return;let x0=null,y0=0,t0=0;
+  el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800){el._swiped=Date.now();shiftMonth(dx<0?1:-1)}},{passive:true});
+  el.addEventListener('click',e=>{if(el._swiped&&Date.now()-el._swiped<400){e.stopPropagation();e.preventDefault()}},true)}
+function monthCounts(Y){const c=Array(12).fill(0);const m=dayMap();Object.keys(m).forEach(k=>{if(k.startsWith(Y+'-'))c[+k.slice(5,7)-1]++});return c}
+function openYM(){const base=ui.calMonth||new Date();let Y=base.getFullYear();const curM=base.getMonth(),now=new Date();
+  const years=[...readDateSet()].map(d=>+d.slice(0,4));const minY=Math.min(now.getFullYear()-1,...years),maxY=now.getFullYear()+1;
+  const draw=()=>{const c=monthCounts(Y);$('#ymbody').innerHTML=`<div class="row between"><button class="btn ghost small" ${Y<=minY?'disabled':''} onclick="window._ymY(-1)">‹</button>
+     <b style="font-size:1.15rem">${Y}년</b><button class="btn ghost small" ${Y>=maxY?'disabled':''} onclick="window._ymY(1)">›</button></div>
+    <div class="mgrid">${c.map((n,i)=>`<button class="${Y===base.getFullYear()&&i===curM?'on':''} ${Y===now.getFullYear()&&i===now.getMonth()?'now':''}" onclick="window._ymPick(${i})">${i+1}월<small>${n?n+'일':'&nbsp;'}</small></button>`).join('')}</div>`};
+  window._ymY=d=>{Y=Math.max(minY,Math.min(maxY,Y+d));draw()};
+  window._ymPick=i=>{const cur=ui.calMonth||new Date();ui.calAnim=(Y*12+i)<(cur.getFullYear()*12+cur.getMonth())?'slide-r':'slide-l';ui.calMonth=new Date(Y,i,1);closeModal();render()};
+  modal(`<h3>연도와 월 고르기</h3><div id="ymbody"></div>
+   <div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" style="flex:1" onclick="ui.calMonth=null;closeModal();render()">이번 달로</button><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);draw()}
+function shiftMonth(n){const b=ui.calMonth||new Date();ui.calMonth=new Date(b.getFullYear(),b.getMonth()+n,1);ui.calAnim=n>0?'slide-l':'slide-r';
+  const y=window.scrollY;render();window.scrollTo(0,y)}
 function showDay(k){const e=dayMap()[k];
   $('#dayinfo').innerHTML=`<div class="card"><b>${k}</b>${!e?'<p class="muted">기록이 없어요.</p>':(!e.read.length&&!e.done.length)?'<p class="muted">읽음 체크만 한 날이에요.</p>':
    [...new Set([...e.done,...e.read])].map(b=>`<div class="entry row between" style="cursor:pointer" onclick="go('book/${b.id}')"><span>${esc(b.title)}</span>
