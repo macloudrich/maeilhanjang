@@ -116,6 +116,14 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .modal-bg{position:fixed;inset:0;background:rgba(10,12,14,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
 .modal{background:var(--bg);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .2s ease-out}
 @keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(30px);opacity:.6}}
+.ask-bg{position:fixed;inset:0;z-index:40;background:rgba(10,12,14,.5);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .15s}
+.ask{background:var(--card);border-radius:22px;padding:24px 20px 16px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pop .18s ease-out}
+.ask .ic{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:var(--soft)}
+.ask .ic.danger{background:color-mix(in srgb,#e5484d 14%,transparent)}
+.ask h4{margin:0 0 6px;font-size:1.05rem;line-height:1.4;word-break:keep-all}
+.ask p{margin:0 0 18px;color:var(--sub);font-size:.86rem;line-height:1.5;word-break:keep-all}
+.ask .row{gap:8px}.ask .btn{flex:1;justify-content:center}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
 @media(min-width:600px){.modal-bg{align-items:center}.modal{border-radius:26px}}
 .modal h3{margin:0 0 14px;font-size:1.2rem;font-weight:800}
 .field{margin-bottom:12px}
@@ -245,7 +253,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.08-6';
+const APP_VERSION='2026.12.08-7';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
@@ -401,9 +409,11 @@ function manageCats(){const draw=()=>{const cs=cats();const cnt=id=>db.books.fil
   window._cat=(op,i)=>{const cs=cats();const c=cs[i];
     if(op==='up'&&i>0)[cs[i-1],cs[i]]=[cs[i],cs[i-1]];
     if(op==='down'&&i<cs.length-1)[cs[i+1],cs[i]]=[cs[i],cs[i+1]];
-    if(op==='ren'){const n=prompt('새 이름',c.name);if(n&&n.trim())c.name=n.trim().slice(0,20)}
-    if(op==='del'){const n=db.books.filter(b=>b.category===c.id).length;if(!confirm(`"${c.name}" 칸을 지울까요?${n?`\n안에 있는 책 ${n}권은 미분류로 옮겨져요.`:''}`))return;
-      db.books.forEach(b=>{if(b.category===c.id)b.category=''});cs.splice(i,1)}
+    if(op==='ren'){const n=(prompt('새 이름',c.name)||'').trim().slice(0,20);if(!n||n===c.name)return;
+      return ask({title:`'${esc(c.name)}' 카테고리 이름을 수정할까요?`,msg:`'${esc(n)}'(으)로 바뀌어요.`,ok:'수정',onOk:()=>{c.name=n;save();draw()}})}
+    if(op==='del'){const n=db.books.filter(b=>b.category===c.id).length;
+      return ask({title:`'${esc(c.name)}' 카테고리를 삭제할까요?`,msg:n?`안에 있는 책 ${n}권은 미분류로 옮겨져요. 책은 지워지지 않아요.`:'비어 있는 칸이에요.',ok:'삭제',danger:true,
+        onOk:()=>{db.books.forEach(b=>{if(b.category===c.id)b.category=''});cs.splice(cs.indexOf(c),1);save();draw()}})}
     save();draw()};
   modal(`<h3>카테고리 관리</h3><p class="muted" style="margin-top:-6px">책장에 보이는 순서대로예요. 지운 칸의 책은 미분류로 옮겨져요.</p><div id="catbody"></div>
    <div class="row" style="gap:8px;margin-top:12px"><input type="text" id="addcat" placeholder="새 카테고리 이름"><button class="btn" onclick="const v=$('#addcat').value.trim();if(v){addCat(v);$('#addcat').value='';window._cat('noop',0)}">추가</button></div>
@@ -536,6 +546,13 @@ function pickResult(i){const r=ui.results[i];
 /* ===== 책 편집 모달 ===== */
 function modal(html){const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML=`<div class="modal">${html}</div>`;
   bg.addEventListener('click',e=>{if(e.target===bg)closeModal()});document.body.appendChild(bg);return bg}
+/* 확인 팝업: 삭제·수정 전에 한 번 더 묻기 (열려 있는 다른 창 위에 뜸) */
+function ask({title,msg='',ok='확인',danger=false,onOk}){const bg=document.createElement('div');bg.className='ask-bg';
+  bg.innerHTML=`<div class="ask" role="alertdialog" aria-modal="true"><div class="ic ${danger?'danger':''}">${danger?'🗑️':'✏️'}</div><h4>${title}</h4>${msg?`<p>${msg}</p>`:'<p></p>'}
+   <div class="row"><button class="btn ghost" data-a="no">취소</button><button class="btn ${danger?'danger':''}" data-a="ok">${ok}</button></div></div>`;
+  const close=()=>bg.remove();bg.addEventListener('click',e=>{if(e.target===bg)close();const a=e.target.closest('[data-a]');if(!a)return;close();if(a.dataset.a==='ok')onOk&&onOk()});
+  document.body.appendChild(bg);bg.querySelector('[data-a=ok]').focus()}
+const eul=w=>{const c=String(w).trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'을':'를'):'을(를)'};
 function closeModal(){stopScan();document.querySelectorAll('.modal-bg').forEach(m=>m.remove())}
 function pre_cat(){return ui.cat&&ui.cat!==UNCAT?ui.cat:''}
 function addTagTo(t){const i=$('#ef')&&$('#ef').tags;if(!i)return;const cur=parseTags(i.value);if(!cur.includes(t))cur.push(t);i.value=cur.join(', ')}
@@ -562,7 +579,10 @@ function openEdit(id,pre,dup){
   const seg=$('#st');if(seg)seg.onclick=e=>{const k=e.target.dataset.k;if(!k)return;st=k;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k))};
   $('#ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
     const data={title:f.get('title').trim(),authors:f.get('authors').trim(),publisher:f.get('publisher').trim(),pages:+f.get('pages')||0,isbn:f.get('isbn').trim(),cover:f.get('cover').trim(),tags:parseTags(f.get('tags')),category:(v=>v===UNCAT||v==='__new'?'':v)(f.get('category'))};
-    if(id){Object.assign(b,data,{updatedAt:Date.now()});save();closeModal();render();toast('수정했어요');return}
+    if(id){const changed=Object.keys(data).some(k=>JSON.stringify(data[k])!==JSON.stringify(k==='category'?(b.category||''):b[k]));
+      if(!changed){closeModal();toast('바뀐 내용이 없어요');return}
+      ask({title:`『${esc(b.title)}』의 정보를 수정할까요?`,msg:data.title!==b.title?`제목이 『${esc(data.title)}』(으)로 바뀌어요.`:'',ok:'수정',
+        onOk:()=>{Object.assign(b,data,{updatedAt:Date.now()});save();closeModal();render();toast('수정했어요')}});return}
     const nb={id:uid(),...data,description:b.description||'',status:st,currentPage:0,rating:0,review:'',
       startDate:st==='reading'||st==='done'?today():'',endDate:st==='done'?today():'',logs:[],quotes:[],memos:[],createdAt:Date.now(),updatedAt:Date.now()};
     db.lastCat=nb.category||'';db.books.push(nb);save();closeModal();toast('서재에 추가했어요');go('book/'+nb.id);
@@ -623,9 +643,10 @@ function touch(id){book(id).updatedAt=Date.now();save()}
 function starsHTML(r){return[1,2,3,4,5].map(n=>`<span class="${n<=r?'on':n-.5===r?'half':''}">★</span>`).join('')}
 function rateStars(b){return [1,2,3,4,5].map(n=>`<span class="${n<=b.rating?'on':n-.5===b.rating?'half':''}" onclick="rate('${b.id}',${n}-(event.offsetX<this.offsetWidth/2?.5:0))">★</span>`).join('')+`<span class="rate-num">${b.rating?b.rating+' / 5':''}</span>`}
 function rate(id,n){const b=book(id);b.rating=b.rating===n?0:n;touch(id);const el=$('#stars');if(el)el.innerHTML=rateStars(b);else render()}
-function delBook(id){modal(`<h3>이 책을 삭제할까요?</h3><p class="muted">수집한 문장과 메모도 함께 지워져요.</p>
-  <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" onclick="closeModal()">취소</button>
-  <button class="btn danger" onclick="db.books=db.books.filter(b=>b.id!=='${id}');save();closeModal();go('library')">삭제</button></div>`)}
+function delBook(id){const b=book(id);const n=b.quotes.length+b.memos.length;
+  ask({title:`『${esc(b.title)}』${eul(b.title)} 서재에서 삭제할까요?`,
+    msg:n?`수집한 문장과 메모 ${n}개, 읽은 기록도 함께 지워지고 되돌릴 수 없어요.`:'읽은 기록도 함께 지워지고 되돌릴 수 없어요.',ok:'삭제',danger:true,
+    onOk:()=>{db.books=db.books.filter(x=>x.id!==id);save();closeModal();go('library');toast('서재에서 삭제했어요')}})}
 function quoteSection(b){return`<div class="card">
   <textarea id="qt" placeholder="마음에 남은 문장을 적어 두세요"></textarea>
   <div class="scanbar"><button class="btn ghost small" onclick="textScanHelp()">📷 사진으로 문장 넣기</button><button class="btn ghost small" onclick="pasteInto('qt')">붙여넣기</button></div>
@@ -645,7 +666,9 @@ function logSection(b){return b.logs.length?`<div class="card">${[...b.logs].rev
 function addQuote(id){const t=$('#qt').value.trim();if(!t)return;const b=book(id);
   b.quotes.push({id:uid(),text:t,page:+$('#qp').value||'',note:$('#qn').value.trim(),date:today()});touch(id);render();toast('문장을 수집했어요')}
 function addMemo(id){const t=$('#mt').value.trim();if(!t)return;const b=book(id);b.memos.push({id:uid(),text:t,date:today()});touch(id);render()}
-function delItem(id,k,iid){const b=book(id);b[k]=b[k].filter(x=>x.id!==iid);touch(id);render()}
+function delItem(id,k,iid){const b=book(id),w=k==='quotes'?'문장':'메모';const it=b[k].find(x=>x.id===iid);const t=it?it.text.replace(/\s+/g,' '):'';
+  ask({title:`이 ${w}${w==='문장'?'을':'를'} 삭제할까요?`,msg:t?`“${esc(t.length>40?t.slice(0,40)+'…':t)}”`:'',ok:'삭제',danger:true,
+    onOk:()=>{const y=scrollY;b[k]=b[k].filter(x=>x.id!==iid);touch(id);render();scrollTo(0,y);toast(`${w}${w==='문장'?'을':'를'} 삭제했어요`)}})}
 function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('복사했어요'))}
 
 /* ===== 문장 모아보기 ===== */
