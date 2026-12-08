@@ -3,28 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16795f">
+<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="매일한장">
 <title>매일한장 · A Page a Day</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5/index.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <style>
 :root{
-  --bg:#f4f5f2; --card:#ffffff; --ink:#16181d; --sub:#6b7280; --line:#e6e8e3;
-  --accent:#16795f; --accent-ink:#ffffff; --accent2:#f2a33a; --soft:#eaf3ef;
+  --bg:#f6f1ea; --card:#fffdf9; --ink:#2a211b; --sub:#86786b; --line:#ebe2d6;
+  --accent:#a4502a; --accent-ink:#ffffff; --accent2:#d98a3d; --soft:#f1e6da;
   --want:#6c7fd8; --reading:#16795f; --done:#e08a1e; --stop:#9ca3af;
-  --radius:20px; --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);
+  --radius:24px; --shadow:0 1px 2px rgba(90,55,20,.04),0 10px 28px rgba(90,55,20,.07);
+  --serif:"Fraunces Variable",Fraunces,Georgia,"Times New Roman",serif;
   --fs:16px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0f1112; --card:#1a1d1f; --ink:#eef0ee; --sub:#9aa1a7; --line:#2a2e31;
-    --accent:#3ccf9e; --accent-ink:#06261c; --accent2:#f5b453; --soft:#17302a; --reading:#3ccf9e; --done:#f5b453;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); }
+  :root{ --bg:#14110f; --card:#211c19; --ink:#f4ede5; --sub:#a3968a; --line:#332b26;
+    --accent:#e48a52; --accent-ink:#1a120c; --accent2:#e9a866; --soft:#2b2420; --reading:#e48a52; --done:#e9a866;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.35); }
+  body{background:radial-gradient(120% 50% at 85% -8%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%) no-repeat,var(--bg)}
 }
 *{box-sizing:border-box}
 html{font-size:var(--fs)}
@@ -45,6 +49,7 @@ nav.tabs button.on{color:var(--accent);background:var(--soft)}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 .btn{white-space:nowrap;flex-shrink:0;border:0;border-radius:14px;padding:12px 18px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer;transition:transform .1s,opacity .15s}
 .btn:active{transform:scale(.97)}
+@media (prefers-color-scheme: dark){.btn:not(.ghost):not(.danger){background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 75%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 80%,#000))}}
 .btn:disabled{opacity:.5}
 .btn.ghost{background:var(--soft);color:var(--accent)}
 .btn.small{padding:8px 13px;font-size:.84rem;border-radius:12px}
@@ -92,7 +97,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .mini-stars{color:var(--line);letter-spacing:-1px}
 .badge-title{display:inline-flex;align-items:center;white-space:nowrap;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--accent);font-size:.8rem;font-weight:800;margin-bottom:8px}
 .stars{margin-top:2px}
-.rate-num{min-width:3.2em;font-size:.85rem;font-weight:700;color:var(--sub);margin-left:6px;align-self:center}
+.rate-num{font-family:var(--serif);min-width:3.2em;font-size:.85rem;font-weight:700;color:var(--sub);margin-left:6px;align-self:center}
 .quote{position:relative;padding:4px 0 4px 16px;margin:6px 0 10px;line-height:1.75;font-size:1rem;font-weight:500;white-space:pre-wrap}
 .quote::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:4px;background:var(--accent2)}
 .entry{border-bottom:1px solid var(--line);padding:12px 0}
@@ -100,7 +105,9 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .sec-title{font-size:.96rem;font-weight:800;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
 .stat-big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat-big .card{text-align:center;padding:16px 6px;margin:0}
-.stat-big b{display:block;font-size:1.6rem;font-weight:800;color:var(--accent);letter-spacing:-.03em}
+.stat-big b{display:block;font-family:var(--serif);font-size:1.9rem;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.stat-big .card.hl{background:var(--ink);color:var(--bg)}.stat-big .card.hl b{color:var(--bg)}.stat-big .card.hl .muted{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+@media (prefers-color-scheme: dark){.stat-big .card.hl{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 75%,#fff),color-mix(in srgb,var(--accent) 80%,#000))}.stat-big .card.hl b,.stat-big .card.hl .muted{color:#1a120c}}
 .chart{display:flex;align-items:flex-end;gap:5px;height:140px;padding-top:12px}
 .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.64rem;color:var(--sub)}
 .chart .col i{display:block;width:100%;max-width:22px;background:var(--accent);border-radius:6px;min-height:3px;margin-bottom:4px;opacity:.9}
@@ -134,7 +141,8 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .today-card{background:linear-gradient(140deg,var(--g1,#1a8a6c),var(--g2,#0d4a38));color:#fff}
 .today-card .muted{color:rgba(255,255,255,.75)}
 .today-card .bar{background:rgba(255,255,255,.22)}.today-card .bar>i{background:var(--accent2)}
-.streak{font-size:2.2rem;font-weight:800;line-height:1.05;letter-spacing:-.04em}
+.streak{font-family:var(--serif);font-size:2.7rem;font-weight:600;line-height:1;letter-spacing:-.02em}
+.num{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
 .week{display:flex;gap:6px;margin-top:14px}
 .week div{flex:1;text-align:center;font-size:.64rem;font-weight:600;opacity:.9}
 .week div i{display:block;height:26px;border-radius:9px;background:rgba(255,255,255,.16);margin-bottom:4px}
@@ -236,14 +244,14 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><style>
-#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f5f2;transition:opacity .45s ease,visibility .45s}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f6f1ea;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
-#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(22,121,95,.28);animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
+#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(120,60,20,.25);animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
 #splash b{font:800 1.5rem/1 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#16181d;letter-spacing:-.02em;animation:spUp .6s .15s both}
-#splash small{font:600 .82rem/1 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#16795f;letter-spacing:.18em;text-transform:uppercase;animation:spUp .6s .25s both}
+#splash small{font:600 .82rem/1 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#a4502a;letter-spacing:.18em;text-transform:uppercase;animation:spUp .6s .25s both}
 #splash p{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));margin:0;font:500 .78rem/1.4 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#8a8f98;animation:spUp .6s .4s both}
 @keyframes spIn{from{opacity:0;transform:scale(.85) translateY(6px)}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-color-scheme: dark){#splash{background:#0f1112}#splash b{color:#eef0f2}#splash small{color:#5fc4a4}}
+@media (prefers-color-scheme: dark){#splash{background:#14110f}#splash b{color:#f4ede5}#splash small{color:#e48a52}}
 </style><img src="icon.svg" alt=""><b>매일한장</b><small>A Page a Day</small><p>오늘 읽은 한 장이 내일의 나를 만든다</p></div>
 <header><h1 id="title">매일한장</h1><div id="hdr-act"></div></header>
 <main id="app"></main>
@@ -253,25 +261,26 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.08-8';
+const APP_VERSION='2026.12.09-1';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
 let db=load();
+if((db.designV||0)<2){db.theme='amber';db.designV=2;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 const FS={sm:['작게',14.5],md:['보통',16],lg:['크게',17.5],xl:['아주 크게',19.5]};
 function applyFont(){document.documentElement.style.setProperty('--fs',(FS[db.fontSize||'md']||FS.md)[1]+'px')}
 applyFont();
 const THEMES={
+ amber:['앰버','#a4502a','#f1e6da','#3b2b21','#1c1410','#e48a52','#2b2420','#d98146','#8f421f'],
  forest:['숲','#16795f','#eaf3ef','#1a8a6c','#0d4a38','#3ccf9e','#17302a'],
  ocean:['바다','#2563eb','#e8effd','#3b74e8','#1b3a8a','#7aa7ff','#172440'],
  sunset:['노을','#d9512f','#fcece6','#e8673f','#8a2a16','#ff8f6b','#3a1f18'],
  lavender:['라벤더','#7357d1','#efebfb','#8467dc','#3b2777','#b39cff','#29233f'],
  ink:['먹','#334155','#edf0f3','#475569','#1e293b','#cbd5e1','#252a31']};
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){const t=THEMES[db.theme||'forest']||THEMES.forest,d=darkMQ.matches,r=document.documentElement.style;
+function applyTheme(){const t=THEMES[db.theme||'amber']||THEMES.amber,d=darkMQ.matches,r=document.documentElement.style;
   r.setProperty('--accent',d?t[5]:t[1]);r.setProperty('--soft',d?t[6]:t[2]);r.setProperty('--reading',d?t[5]:t[1]);
-  r.setProperty('--accent-ink',d?'#0b1210':'#ffffff');r.setProperty('--g1',t[3]);r.setProperty('--g2',t[4]);
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[1]}
+  r.setProperty('--accent-ink',d?'#1a120c':'#ffffff');r.setProperty('--g1',d&&t[7]?t[7]:t[3]);r.setProperty('--g2',d&&t[8]?t[8]:t[4])}
 applyTheme();darkMQ.addEventListener&&darkMQ.addEventListener('change',applyTheme);
 function setTheme(k){db.theme=k;save();applyTheme();render()}
 function setFont(k){db.fontSize=k;save();applyFont();render()}
@@ -757,7 +766,7 @@ function stats(){
   $('#app').innerHTML=`
    <div class="row between" style="margin-bottom:12px"><button class="btn ghost small" onclick="ui.statYear--;render()">‹</button><b>${Y}년</b><button class="btn ghost small" onclick="ui.statYear++;render()">›</button></div>
    <button class="btn" style="width:100%;margin-bottom:14px" onclick="openCardMaker()">독서 카드 만들기</button>
-   <div class="stat-big"><div class="card"><b>${done.length}</b><span class="muted">완독</span></div>
+   <div class="stat-big"><div class="card hl"><b>${done.length}</b><span class="muted">완독</span></div>
     <div class="card"><b>${pagesRead.toLocaleString()}</b><span class="muted">읽은 쪽</span></div>
     <div class="card"><b>${quotesN}</b><span class="muted">수집 문장</span></div></div>
    <div class="stat-big" style="margin-top:10px"><div class="card"><b>${streakInfo().cur}</b><span class="muted">연속 독서일</span></div>
@@ -867,7 +876,7 @@ async function makeCard(Y,M){await document.fonts.ready;const pre=M?`${Y}-${Stri
   const readBooks=db.books.filter(b=>b.logs.some(l=>l.date.startsWith(pre)));const shelf=(done.length?done:readBooks).slice(0,8);
   const pg=Object.entries(dayPages()).filter(([d])=>d.startsWith(pre)).reduce((a,[,p])=>a+p,0);const days=[...readDateSet()].filter(d=>d.startsWith(pre)).length;
   const qs=db.books.flatMap(b=>b.quotes.filter(q=>q.date.startsWith(pre)).map(q=>({...q,b})));const q=qs[qs.length-1];
-  const t=THEMES[db.theme||'forest']||THEMES.forest;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const t=THEMES[db.theme||'amber']||THEMES.amber;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const F='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
   x.fillStyle='#f6f5f1';x.fillRect(0,0,W,H);
   const g=x.createLinearGradient(0,0,W,520);g.addColorStop(0,t[3]);g.addColorStop(1,t[4]);rr(x,g,48,48,W-96,470,48);
@@ -904,7 +913,7 @@ function settings(){
   $('#title').innerHTML=`<button class="back" onclick="go('library')">‹ 서재</button>`;
   $('#app').innerHTML=`
    <div class="card"><b>테마 색상</b><p class="muted">앱의 강조 색을 골라요. 다크 모드에서도 어울리게 바뀌어요.</p>
-    <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="${(db.theme||'forest')===k?'on':''}" onclick="setTheme('${k}')"><i style="background:linear-gradient(140deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join('')}</div></div>
+    <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="${(db.theme||'amber')===k?'on':''}" onclick="setTheme('${k}')"><i style="background:linear-gradient(140deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join('')}</div></div>
    <div class="card"><b>글자 크기</b><p class="muted">앱 전체 글자 크기를 바꿔요.</p>
     <div class="seg fs-seg">${Object.entries(FS).map(([k,[l,px]])=>`<button class="${(db.fontSize||'md')===k?'on':''}" onclick="setFont('${k}')">${l}</button>`).join('')}</div>
     <div class="quote" style="margin:0">오늘 읽은 한 장이 내일의 나를 만든다.</div></div>
@@ -941,7 +950,7 @@ function cleanBackup(raw){const d=raw&&raw.app==='maeilhanjang'&&raw.data?raw.da
     category:str(b.category),createdAt:num(b.createdAt)||Date.now(),updatedAt:num(b.updatedAt)||Date.now()}));
   if(d.books.length&&!books.length)throw new Error('읽을 수 있는 책 기록이 없어요');
   return{books,checkins:arr(d.checkins).filter(isDate),dailyGoal:num(d.dailyGoal),goal:num(d.goal),fontSize:FS[d.fontSize]?d.fontSize:undefined,
-    theme:THEMES[d.theme]?d.theme:undefined,kakaoKey:undefined,
+    theme:THEMES[d.theme]?d.theme:undefined,designV:2,kakaoKey:undefined,
     categories:Array.isArray(d.categories)?d.categories.filter(c=>c&&str(c.id)&&str(c.name)).map(c=>({id:str(c.id),name:str(c.name).slice(0,20)})):undefined,
     shelfStyle:SHELF_STYLES[d.shelfStyle]?d.shelfStyle:undefined,shelfFace:d.shelfFace==='cover'?'cover':undefined,libView:d.libView==='grid'?'grid':undefined,lastBackup:isDate(d.lastBackup)?d.lastBackup:undefined}}
 function mergeInto(cur,inc){const out=JSON.parse(JSON.stringify(cur));const byId=new Map(out.books.map(b=>[b.id,b]));let added=0,updated=0;
