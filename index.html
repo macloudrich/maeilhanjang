@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14110f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="매일한장">
 <title>매일한장 · A Page a Day</title>
@@ -17,19 +16,14 @@
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <style>
 :root{
-  --bg:#f6f1ea; --card:#fffdf9; --ink:#2a211b; --sub:#86786b; --line:#ebe2d6;
-  --accent:#a4502a; --accent-ink:#ffffff; --accent2:#d98a3d; --soft:#f1e6da;
+  --bg:#f4f5f2; --card:#ffffff; --ink:#16181d; --sub:#6b7280; --line:#e6e8e3;
+  --accent:#16795f; --accent-ink:#ffffff; --accent2:#f2a33a; --soft:#eaf3ef;
   --want:#6c7fd8; --reading:#16795f; --done:#e08a1e; --stop:#9ca3af;
-  --radius:24px; --shadow:0 1px 2px rgba(90,55,20,.04),0 10px 28px rgba(90,55,20,.07);
+  --radius:20px; --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);
   --serif:"Fraunces Variable",Fraunces,Georgia,"Times New Roman",serif;
   --fs:16px;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#14110f; --card:#211c19; --ink:#f4ede5; --sub:#a3968a; --line:#332b26;
-    --accent:#e48a52; --accent-ink:#1a120c; --accent2:#e9a866; --soft:#2b2420; --reading:#e48a52; --done:#e9a866;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.35); }
-  body{background:radial-gradient(120% 50% at 85% -8%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%) no-repeat,var(--bg)}
-}
+html[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html{font-size:var(--fs)}
 html,body{margin:0;background:var(--bg);color:var(--ink);
@@ -49,7 +43,7 @@ nav.tabs button.on{color:var(--accent);background:var(--soft)}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 .btn{white-space:nowrap;flex-shrink:0;border:0;border-radius:14px;padding:12px 18px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer;transition:transform .1s,opacity .15s}
 .btn:active{transform:scale(.97)}
-@media (prefers-color-scheme: dark){.btn:not(.ghost):not(.danger){background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 75%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 80%,#000))}}
+
 .btn:disabled{opacity:.5}
 .btn.ghost{background:var(--soft);color:var(--accent)}
 .btn.small{padding:8px 13px;font-size:.84rem;border-radius:12px}
@@ -105,9 +99,40 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .sec-title{font-size:.96rem;font-weight:800;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
 .stat-big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat-big .card{text-align:center;padding:16px 6px;margin:0}
-.stat-big b{display:block;font-family:var(--serif);font-size:1.9rem;font-weight:600;color:var(--ink);letter-spacing:-.02em}
-.stat-big .card.hl{background:var(--ink);color:var(--bg)}.stat-big .card.hl b{color:var(--bg)}.stat-big .card.hl .muted{color:color-mix(in srgb,var(--bg) 70%,transparent)}
-@media (prefers-color-scheme: dark){.stat-big .card.hl{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 75%,#fff),color-mix(in srgb,var(--accent) 80%,#000))}.stat-big .card.hl b,.stat-big .card.hl .muted{color:#1a120c}}
+.stat-big b{display:block;font-size:1.6rem;font-weight:800;color:var(--accent);letter-spacing:-.03em}
+/* ===== 디자인 테마별 꾸밈 ===== */
+/* A 페이퍼 · B 모카: 세리프 숫자, 강조 통계 카드 */
+[data-design=amber] .streak,[data-design=mocha] .streak{font-family:var(--serif);font-size:2.7rem;font-weight:600;line-height:1;letter-spacing:-.02em}
+[data-design=amber] .stat-big b,[data-design=mocha] .stat-big b{font-family:var(--serif);font-size:1.9rem;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+[data-design=amber] .rate-num,[data-design=mocha] .rate-num{font-family:var(--serif)}
+[data-design=amber] .stat-big .card.hl{background:var(--ink);color:var(--bg)}[data-design=amber] .stat-big .card.hl b{color:var(--bg)}[data-design=amber] .stat-big .card.hl .muted{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+[data-mode=dark][data-design=amber] .stat-big .card.hl,[data-design=mocha] .stat-big .card.hl{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 75%,#fff),color-mix(in srgb,var(--accent) 80%,#000))}
+[data-mode=dark][data-design=amber] .stat-big .card.hl b,[data-mode=dark][data-design=amber] .stat-big .card.hl .muted,[data-design=mocha] .stat-big .card.hl b,[data-design=mocha] .stat-big .card.hl .muted{color:#1a120c}
+[data-mode=dark][data-design=amber] .btn:not(.ghost):not(.danger),[data-design=mocha] .btn:not(.ghost):not(.danger){background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 75%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 80%,#000))}
+[data-mode=dark][data-design=amber] body,[data-design=mocha] body{background:radial-gradient(120% 50% at 85% -8%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%) no-repeat,var(--bg)}
+/* C 글래스: 주황 안개 + 반투명 카드 + 알약 버튼 */
+[data-design=glass] body{background:radial-gradient(90% 40% at 15% -5%,var(--wash1),transparent 70%) no-repeat,radial-gradient(70% 35% at 100% 0%,var(--wash2),transparent 70%) no-repeat,var(--bg);background-attachment:fixed}
+[data-design=glass] .card:not(.today-card),[data-design=glass] .chip:not(.on){background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:none}
+[data-design=glass] .btn:not(.ghost):not(.danger){background:var(--ink);color:var(--bg);border-radius:999px}
+[data-design=glass] .btn.ghost{border-radius:999px}
+[data-design=glass] .bar>i,[data-design=glass] .chart .col i{background:linear-gradient(90deg,#f8b678,#e8813f)}
+[data-design=glass] .today-card{border:0}
+[data-design=glass] nav.tabs{border-radius:999px}[data-design=glass] nav.tabs button{border-radius:999px}
+[data-design=glass] nav.tabs button.on{background:linear-gradient(160deg,#f8b678,#e8813f);color:#fff}
+[data-design=glass] .stat-big .card.hl{background:linear-gradient(160deg,#f8b678,#e8813f);border:0}[data-design=glass] .stat-big .card.hl b,[data-design=glass] .stat-big .card.hl .muted{color:#fff}
+/* D 컬러풀: 물결 머리 + 진한 빨강 */
+[data-design=pop] .today-card{border-radius:26px}
+[data-design=pop] .btn:not(.ghost):not(.danger){box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+[data-design=pop] .bar>i{background:linear-gradient(90deg,#ff7a2f,var(--accent))}
+[data-design=pop] .stat-big .card.hl{background:linear-gradient(135deg,#ff7a2f,var(--accent))}[data-design=pop] .stat-big .card.hl b,[data-design=pop] .stat-big .card.hl .muted{color:#fff}
+[data-design=pop] header{background:linear-gradient(135deg,#ff7a2f,var(--accent));color:#fff}[data-design=pop] header .iconbtn,[data-design=pop] header .back{color:#fff}
+.designs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:10px}
+.designs button{border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--sub);font-size:.72rem;font-weight:700}
+.designs button i{display:block;height:74px;border-radius:16px;margin-bottom:6px;border:2px solid var(--line);position:relative;overflow:hidden}
+.designs button i::after{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:10px;border-radius:99px;background:var(--sw)}
+.designs button.on{color:var(--ink)}.designs button.on i{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.designs small{display:block;font-weight:500;font-size:.64rem;color:var(--sub)}
+
 .chart{display:flex;align-items:flex-end;gap:5px;height:140px;padding-top:12px}
 .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.64rem;color:var(--sub)}
 .chart .col i{display:block;width:100%;max-width:22px;background:var(--accent);border-radius:6px;min-height:3px;margin-bottom:4px;opacity:.9}
@@ -141,7 +166,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .today-card{background:linear-gradient(140deg,var(--g1,#1a8a6c),var(--g2,#0d4a38));color:#fff}
 .today-card .muted{color:rgba(255,255,255,.75)}
 .today-card .bar{background:rgba(255,255,255,.22)}.today-card .bar>i{background:var(--accent2)}
-.streak{font-family:var(--serif);font-size:2.7rem;font-weight:600;line-height:1;letter-spacing:-.02em}
+.streak{font-size:2.2rem;font-weight:800;line-height:1.05;letter-spacing:-.04em}
 .num{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
 .week{display:flex;gap:6px;margin-top:14px}
 .week div{flex:1;text-align:center;font-size:.64rem;font-weight:600;opacity:.9}
@@ -244,14 +269,14 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><style>
-#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f6f1ea;transition:opacity .45s ease,visibility .45s}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f5f2;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
-#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(120,60,20,.25);animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
+#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(22,121,95,.28);animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
 #splash b{font:800 1.5rem/1 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#16181d;letter-spacing:-.02em;animation:spUp .6s .15s both}
-#splash small{font:600 .82rem/1 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#a4502a;letter-spacing:.18em;text-transform:uppercase;animation:spUp .6s .25s both}
+#splash small{font:600 .82rem/1 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#16795f;letter-spacing:.18em;text-transform:uppercase;animation:spUp .6s .25s both}
 #splash p{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));margin:0;font:500 .78rem/1.4 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#8a8f98;animation:spUp .6s .4s both}
 @keyframes spIn{from{opacity:0;transform:scale(.85) translateY(6px)}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-color-scheme: dark){#splash{background:#14110f}#splash b{color:#f4ede5}#splash small{color:#e48a52}}
+@media (prefers-color-scheme: dark){#splash{background:#0f1112}#splash b{color:#eef0f2}#splash small{color:#5fc4a4}}
 </style><img src="icon.svg" alt=""><b>매일한장</b><small>A Page a Day</small><p>오늘 읽은 한 장이 내일의 나를 만든다</p></div>
 <header><h1 id="title">매일한장</h1><div id="hdr-act"></div></header>
 <main id="app"></main>
@@ -261,27 +286,47 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.09-1';
+const APP_VERSION='2026.12.09-2';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
 let db=load();
-if((db.designV||0)<2){db.theme='amber';db.designV=2;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+/* 디자인 테마 도입: 지난 버전에서 앰버로 바뀐 경우 A 페이퍼로 이어 주고, 강조색은 예전 값(없으면 숲)으로 */
+if((db.designV||0)<3){if(db.designV===2&&!db.design)db.design='amber';if(db.theme==='amber')db.theme='forest';db.designV=3;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 const FS={sm:['작게',14.5],md:['보통',16],lg:['크게',17.5],xl:['아주 크게',19.5]};
 function applyFont(){document.documentElement.style.setProperty('--fs',(FS[db.fontSize||'md']||FS.md)[1]+'px')}
 applyFont();
 const THEMES={
- amber:['앰버','#a4502a','#f1e6da','#3b2b21','#1c1410','#e48a52','#2b2420','#d98146','#8f421f'],
  forest:['숲','#16795f','#eaf3ef','#1a8a6c','#0d4a38','#3ccf9e','#17302a'],
  ocean:['바다','#2563eb','#e8effd','#3b74e8','#1b3a8a','#7aa7ff','#172440'],
  sunset:['노을','#d9512f','#fcece6','#e8673f','#8a2a16','#ff8f6b','#3a1f18'],
  lavender:['라벤더','#7357d1','#efebfb','#8467dc','#3b2777','#b39cff','#29233f'],
  ink:['먹','#334155','#edf0f3','#475569','#1e293b','#cbd5e1','#252a31']};
+/* 디자인 테마: 각 테마마다 밝을 때·어두울 때 색. always가 있으면 폰 설정과 상관없이 고정 */
+const SH_L='0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06)',SH_D='0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25)';
+const PAPER={bg:'#f6f1ea',card:'#fffdf9',ink:'#2a211b',sub:'#86786b',line:'#ebe2d6',accent:'#a4502a','accent-ink':'#fff',accent2:'#d98a3d',soft:'#f1e6da',g1:'#3b2b21',g2:'#1c1410',radius:'24px',shadow:'0 1px 2px rgba(90,55,20,.04),0 10px 28px rgba(90,55,20,.07)'};
+const MOCHA={bg:'#14110f',card:'#211c19',ink:'#f4ede5',sub:'#a3968a',line:'#332b26',accent:'#e48a52','accent-ink':'#1a120c',accent2:'#e9a866',soft:'#2b2420',g1:'#d98146',g2:'#8f421f',radius:'24px',shadow:'0 1px 2px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.35)'};
+const DESIGNS={
+ basic:{name:'기본',desc:'처음 디자인',light:{bg:'#f4f5f2',card:'#ffffff',ink:'#16181d',sub:'#6b7280',line:'#e6e8e3',accent2:'#f2a33a',radius:'20px',shadow:SH_L},
+   dark:{bg:'#0f1112',card:'#1a1d1f',ink:'#eef0ee',sub:'#9aa1a7',line:'#2a2e31',accent2:'#f5b453',radius:'20px',shadow:SH_D},sw:'#16795f'},
+ amber:{name:'A 페이퍼',desc:'밝을 땐 종이, 어두울 땐 모카',light:PAPER,dark:MOCHA,sw:'#a4502a'},
+ mocha:{name:'B 모카',desc:'항상 어둡게',always:'dark',dark:MOCHA,sw:'#e48a52'},
+ glass:{name:'C 글래스',desc:'유리 카드와 주황 빛',light:{bg:'#f0efea',card:'#ffffff',ink:'#28282a',sub:'#7b7672',line:'rgba(40,40,42,.09)',accent:'#e8813f','accent-ink':'#fff',accent2:'#e8813f',soft:'rgba(40,40,42,.06)',g1:'#f8b678',g2:'#e8813f',radius:'26px',shadow:'none',
+     glass:'rgba(255,255,255,.55)',edge:'rgba(255,255,255,.75)',wash1:'rgba(248,182,120,.75)',wash2:'rgba(243,201,166,.7)'},
+   dark:{bg:'#28282a',card:'#323234',ink:'#f0efea',sub:'#a29b97',line:'rgba(255,255,255,.1)',accent:'#f19a5c','accent-ink':'#28282a',accent2:'#f8b678',soft:'rgba(255,255,255,.08)',g1:'#f8b678',g2:'#e8813f',radius:'26px',shadow:'none',
+     glass:'rgba(255,255,255,.07)',edge:'rgba(255,255,255,.1)',wash1:'rgba(232,129,63,.35)',wash2:'rgba(99,92,89,.55)'},sw:'#e8813f'},
+ pop:{name:'D 컬러풀',desc:'밝고 알록달록',light:{bg:'#ffffff',card:'#f5f6f9',ink:'#1d2230',sub:'#7d8496',line:'#e9ebf1',accent:'#d7263d','accent-ink':'#fff',accent2:'#f5a524',soft:'#fde8eb',g1:'#ff7a2f',g2:'#d7263d',radius:'20px',shadow:'0 6px 18px rgba(20,30,60,.07)'},
+   dark:{bg:'#0f1d33',card:'#17294a',ink:'#eef2fa',sub:'#8e9bb3',line:'#22385f',accent:'#ff4d61','accent-ink':'#fff',accent2:'#f5a524',soft:'#1d3156',g1:'#ff8a3d',g2:'#e0283f',radius:'20px',shadow:'0 6px 18px rgba(0,0,0,.3)'},sw:'#d7263d'}};
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){const t=THEMES[db.theme||'amber']||THEMES.amber,d=darkMQ.matches,r=document.documentElement.style;
-  r.setProperty('--accent',d?t[5]:t[1]);r.setProperty('--soft',d?t[6]:t[2]);r.setProperty('--reading',d?t[5]:t[1]);
-  r.setProperty('--accent-ink',d?'#1a120c':'#ffffff');r.setProperty('--g1',d&&t[7]?t[7]:t[3]);r.setProperty('--g2',d&&t[8]?t[8]:t[4])}
-applyTheme();darkMQ.addEventListener&&darkMQ.addEventListener('change',applyTheme);
+function curDesign(){return DESIGNS[db.design]?db.design:'basic'}
+function applyTheme(){const k=curDesign(),D=DESIGNS[k],mode=D.always||(darkMQ.matches?'dark':'light'),v={...(D[mode]||D.light||D.dark)},el=document.documentElement,r=el.style;
+  if(k==='basic'){const t=THEMES[db.theme]||THEMES.forest,d=mode==='dark';Object.assign(v,{accent:d?t[5]:t[1],soft:d?t[6]:t[2],'accent-ink':d?'#0b1210':'#ffffff',g1:t[3],g2:t[4]})}
+  v.reading=v.accent;if(mode==='dark')v.done=v.accent2;else v.done='#e08a1e';
+  for(const[n,val]of Object.entries(v))r.setProperty('--'+n,val);
+  el.dataset.design=k;el.dataset.mode=mode;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=k==='pop'?v.g2:v.bg}
+applyTheme();darkMQ.addEventListener&&darkMQ.addEventListener('change',()=>{applyTheme()});
+function setDesign(k){db.design=k;save();applyTheme();render()}
 function setTheme(k){db.theme=k;save();applyTheme();render()}
 function setFont(k){db.fontSize=k;save();applyFont();render()}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{books:[]}}catch(e){return{books:[]}}}
@@ -876,7 +921,7 @@ async function makeCard(Y,M){await document.fonts.ready;const pre=M?`${Y}-${Stri
   const readBooks=db.books.filter(b=>b.logs.some(l=>l.date.startsWith(pre)));const shelf=(done.length?done:readBooks).slice(0,8);
   const pg=Object.entries(dayPages()).filter(([d])=>d.startsWith(pre)).reduce((a,[,p])=>a+p,0);const days=[...readDateSet()].filter(d=>d.startsWith(pre)).length;
   const qs=db.books.flatMap(b=>b.quotes.filter(q=>q.date.startsWith(pre)).map(q=>({...q,b})));const q=qs[qs.length-1];
-  const t=THEMES[db.theme||'amber']||THEMES.amber;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const cs0=getComputedStyle(document.documentElement),t=[0,0,0,cs0.getPropertyValue('--g1').trim()||'#1a8a6c',cs0.getPropertyValue('--g2').trim()||'#0d4a38'];const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const F='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
   x.fillStyle='#f6f5f1';x.fillRect(0,0,W,H);
   const g=x.createLinearGradient(0,0,W,520);g.addColorStop(0,t[3]);g.addColorStop(1,t[4]);rr(x,g,48,48,W-96,470,48);
@@ -912,8 +957,10 @@ function storeSheet(o){const isbn=String(o.isbn||'').replace(/[^0-9X]/gi,'');con
 function settings(){
   $('#title').innerHTML=`<button class="back" onclick="go('library')">‹ 서재</button>`;
   $('#app').innerHTML=`
-   <div class="card"><b>테마 색상</b><p class="muted">앱의 강조 색을 골라요. 다크 모드에서도 어울리게 바뀌어요.</p>
-    <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="${(db.theme||'amber')===k?'on':''}" onclick="setTheme('${k}')"><i style="background:linear-gradient(140deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join('')}</div></div>
+   <div class="card"><b>디자인 테마</b><p class="muted">앱 전체 분위기를 골라요. B 모카를 빼면 폰의 라이트·다크 모드에 맞춰 밝기가 바뀌어요.</p>
+    <div class="designs">${Object.entries(DESIGNS).map(([k,D])=>{const L=D.light||D.dark,Dk=D.dark||D.light;return`<button class="${curDesign()===k?'on':''}" onclick="setDesign('${k}')"><i style="--sw:${D.sw};background:linear-gradient(135deg,${L.bg} 50%,${Dk.bg} 50%)"></i>${D.name}<small>${D.desc}</small></button>`}).join('')}</div>
+    ${curDesign()==='basic'?`<b style="display:block;font-size:.84rem;margin-top:16px">강조 색</b>
+    <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="${(THEMES[db.theme]?db.theme:'forest')===k?'on':''}" onclick="setTheme('${k}')"><i style="background:linear-gradient(140deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join('')}</div>`:''}</div>
    <div class="card"><b>글자 크기</b><p class="muted">앱 전체 글자 크기를 바꿔요.</p>
     <div class="seg fs-seg">${Object.entries(FS).map(([k,[l,px]])=>`<button class="${(db.fontSize||'md')===k?'on':''}" onclick="setFont('${k}')">${l}</button>`).join('')}</div>
     <div class="quote" style="margin:0">오늘 읽은 한 장이 내일의 나를 만든다.</div></div>
@@ -950,7 +997,7 @@ function cleanBackup(raw){const d=raw&&raw.app==='maeilhanjang'&&raw.data?raw.da
     category:str(b.category),createdAt:num(b.createdAt)||Date.now(),updatedAt:num(b.updatedAt)||Date.now()}));
   if(d.books.length&&!books.length)throw new Error('읽을 수 있는 책 기록이 없어요');
   return{books,checkins:arr(d.checkins).filter(isDate),dailyGoal:num(d.dailyGoal),goal:num(d.goal),fontSize:FS[d.fontSize]?d.fontSize:undefined,
-    theme:THEMES[d.theme]?d.theme:undefined,designV:2,kakaoKey:undefined,
+    theme:THEMES[d.theme]?d.theme:undefined,design:typeof DESIGNS!=='undefined'&&DESIGNS[d.design]?d.design:undefined,designV:3,kakaoKey:undefined,
     categories:Array.isArray(d.categories)?d.categories.filter(c=>c&&str(c.id)&&str(c.name)).map(c=>({id:str(c.id),name:str(c.name).slice(0,20)})):undefined,
     shelfStyle:SHELF_STYLES[d.shelfStyle]?d.shelfStyle:undefined,shelfFace:d.shelfFace==='cover'?'cover':undefined,libView:d.libView==='grid'?'grid':undefined,lastBackup:isDate(d.lastBackup)?d.lastBackup:undefined}}
 function mergeInto(cur,inc){const out=JSON.parse(JSON.stringify(cur));const byId=new Map(out.books.map(b=>[b.id,b]));let added=0,updated=0;
