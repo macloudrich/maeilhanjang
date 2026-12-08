@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매일한장 D안 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;background:#eef0f4;color:#222;-webkit-font-smoothing:antialiased}
+.intro{max-width:1180px;margin:0 auto;padding:28px 20px 8px}.intro h1{margin:0 0 6px;font-size:1.5rem}.intro p{margin:0;color:#667;line-height:1.6;font-size:.92rem}
+.dir{max-width:1180px;margin:0 auto;padding:22px 20px 30px}.dir h2{font-size:1.1rem;margin:0 0 4px}.dir .d{color:#667;font-size:.86rem;margin:0 0 16px;line-height:1.55}
+.row3{display:flex;gap:22px;overflow-x:auto;padding:6px 2px 14px}.lab{font-size:.78rem;color:#889;text-align:center;margin-top:10px;font-weight:600}
+.phone{flex:0 0 360px;height:760px;border-radius:44px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);box-shadow:0 26px 60px rgba(20,30,60,.18),0 0 0 9px #15161a}
+.L{--bg:#ffffff;--ink:#1d2230;--sub:#7d8496;--card:#f5f6f9;--line:#e9ebf1;--pri:#d7263d;--pri2:#ff7a2f;--nav:#ffffff}
+.D{--bg:#0f1d33;--ink:#eef2fa;--sub:#8e9bb3;--card:#17294a;--line:#22385f;--pri:#ff4d61;--pri2:#ff8a3d;--nav:#132443}
+.scr{height:100%;overflow:hidden;position:relative;padding-bottom:90px}
+.status{position:absolute;top:16px;left:28px;right:28px;display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;color:#fff;z-index:3}
+.wave{position:relative;padding:50px 18px 54px;background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff}
+.wave::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-1px;height:44px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.search{display:flex;align-items:center;gap:8px;background:#fff;color:#99a;border-radius:14px;padding:11px 14px;font-size:.8rem;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.search b{margin-left:auto;color:var(--pri);font-size:.7rem}
+.hi{margin:16px 2px 4px;font-size:1.25rem;font-weight:800;letter-spacing:-.03em}.hi small{display:block;font-size:.74rem;font-weight:600;opacity:.85;margin-bottom:3px}
+.carousel{display:flex;gap:12px;align-items:flex-end;padding:0 18px;margin-top:-38px;position:relative;z-index:2;overflow:hidden}
+.cv{flex-shrink:0;border-radius:6px;color:#fff;font-weight:800;font-size:.62rem;padding:8px 7px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 20px rgba(0,0,0,.22);position:relative;overflow:hidden}
+.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.15) 4%,transparent 9%)}
+.cv small{font-weight:500;opacity:.8;font-size:.5rem}
+.big{width:104px;height:154px;font-size:.78rem;padding:12px 10px}
+.k1{background:linear-gradient(160deg,#2f4d7e,#152645)}.k2{background:linear-gradient(160deg,#e8b730,#b5800f);color:#2b1d00}.k3{background:linear-gradient(160deg,#2a9d8f,#16594f)}.k4{background:linear-gradient(160deg,#e76f51,#a33d24)}.k5{background:linear-gradient(160deg,#6d597a,#3b2e44)}.k6{background:linear-gradient(160deg,#f1ece2,#cfc3ab);color:#3a2b14}.k7{background:linear-gradient(160deg,#264653,#12232a)}.k8{background:linear-gradient(160deg,#d7263d,#8b1023)}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.3)}.pbar i{display:block;height:100%;background:#fff}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:20px 18px 10px}.sec b{font-size:1rem;font-weight:800}.sec span{font-size:.74rem;color:var(--pri);font-weight:700}
+.cats{display:flex;gap:14px;padding:0 18px;overflow:hidden}.cats div{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.66rem;font-weight:700;color:var(--sub)}
+.cats i{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.3rem;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.cats i.add{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:12px;padding:0 18px;overflow:hidden}.row .cv{width:84px;height:124px}
+.bt{font-size:.68rem;font-weight:700;margin-top:6px;width:84px}.bt small{display:block;color:var(--sub);font-weight:500;font-size:.6rem}
+.nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:var(--nav);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.6rem;font-weight:700;color:var(--sub)}.nav span i{width:22px;height:22px;border-radius:7px;border:2px solid currentColor}
+.nav span.on{color:var(--pri)}.nav span.on i{background:currentColor}
+/* 카테고리 */
+.top2{padding:50px 18px 6px}.top2 h2{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+.tabs{display:flex;gap:18px;padding:10px 18px 14px;font-size:.84rem;font-weight:700;color:var(--sub)}.tabs span.on{color:var(--ink);position:relative}.tabs span.on::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:3px;background:var(--pri)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px}
+.tile{border-radius:18px;height:156px;padding:12px;color:#fff;position:relative;overflow:hidden}
+.tile b{font-size:.92rem;font-weight:800}.tile small{display:block;font-size:.66rem;opacity:.85;margin-top:2px}
+.tile .st{position:absolute;right:10px;bottom:10px;display:flex}.tile .st .cv{width:46px;height:68px;margin-left:-18px;font-size:.45rem;padding:5px;box-shadow:-4px 6px 12px rgba(0,0,0,.25)}
+.t1{background:#d7263d}.t2{background:#f0a202}.t3{background:#2a9d8f}.t4{background:#3a86ff}.t5{background:#8338ec}.t6{background:#fb5607}
+/* 상세 */
+.dhero{padding:56px 18px 26px;text-align:center;background:linear-gradient(180deg,var(--card),var(--bg))}
+.dhero .cv{width:132px;height:196px;margin:0 auto 16px;font-size:.9rem;padding:14px 12px}
+.dhero h2{margin:0;font-size:1.3rem;font-weight:800}.dhero p{margin:4px 0 8px;color:var(--sub);font-size:.8rem}
+.stars{color:#f5a524;font-size:1rem;letter-spacing:2px}.stars s{text-decoration:none;color:var(--line)}
+.stats3{display:flex;margin:0 18px 14px;background:var(--card);border-radius:16px;padding:12px 0}.stats3 div{flex:1;text-align:center;border-right:1px solid var(--line)}.stats3 div:last-child{border:0}
+.stats3 b{display:block;font-size:1.05rem;font-weight:800}.stats3 small{font-size:.66rem;color:var(--sub);font-weight:600}
+.prog{margin:0 18px 14px}.prog .tr{height:8px;border-radius:9px;background:var(--line)}.prog .tr i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--pri2),var(--pri))}
+.prog .m{display:flex;justify-content:space-between;font-size:.72rem;color:var(--sub);font-weight:600;margin-top:6px}
+.btns{display:flex;gap:10px;margin:0 18px}.btns button{flex:1;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:.86rem}
+.b1{background:var(--pri);color:#fff;box-shadow:0 8px 18px color-mix(in srgb,var(--pri) 35%,transparent)}.b2{background:var(--card);color:var(--ink)}
+.cmp{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:#556;font-size:.86rem;line-height:1.7}
+</style></head><body>
+<div class="intro"><h1>매일한장 D안 시안</h1><p>Book Shelf 작품의 분위기(밝고 알록달록한 서점 느낌, 주황 물결 머리, 표지 중심 화면)를 참고해 새로 그렸어요. 라이트와 다크, 화면은 서재 홈 · 카테고리 · 책 상세예요.</p></div>
+<div id="dirs"></div>
+<p class="cmp"><b>A·B·C안과 다른 점</b><br>
+· A·B·C안은 차분하고 고급스러운 쪽이라면, D안은 밝고 경쾌한 쪽이에요.<br>
+· 색: 흰 바탕에 주황→빨강 물결 머리와 진한 빨강 버튼, 카테고리마다 다른 선명한 색을 써요. 다크는 갈색·회색이 아니라 짙은 남색이에요.<br>
+· 구성: 표지가 크게 앞에 나오고, 카테고리를 색 타일로 한눈에 보여 줘요(지금 만든 카테고리 기능과 잘 맞아요).<br>
+· 글꼴: Pretendard 하나로 굵고 또렷하게 썼어요.</p>
+<script>
+const st=`<div class="status"><span>9:41</span><span>●●● ▮</span></div>`;
+const nav=i=>`<div class="nav">${['서재','책 추가','문장','캘린더','통계'].map((t,k)=>`<span class="${k===i?'on':''}"><i></i>${t}</span>`).join('')}</div>`;
+const C=(k,t,a,cls='')=>`<div class="cv ${k} ${cls}">${t}<small>${a}</small></div>`;
+const home=`${st}<div class="scr"><div class="wave"><div class="search">🔍 책 제목, 저자 검색 <b>바코드</b></div><div class="hi"><small>12일째 이어 읽는 중 🔥</small>Steve님, 오늘도 한 장!</div></div>
+<div class="carousel">${[['k1','사피엔스','유발 하라리',42],['k8','코스모스','칼 세이건',18],['k3','데미안','헤르만 헤세',76]].map(([k,t,a,p],i)=>`<div class="cv ${k} big" style="${i?'width:86px;height:128px':''}">${t}<small>${a}</small><div class="pbar"><i style="width:${p}%"></i></div></div>`).join('')}</div>
+<div class="sec"><b>카테고리</b><span>관리 ›</span></div>
+<div class="cats"><div><i class="add">＋</i>추가</div>${[['📜','#ffe1d6','역사'],['🔭','#d9ecff','과학'],['📖','#ffe9b8','소설'],['💭','#e7dcff','철학'],['💹','#d4f3e6','경제']].map(([e,c,n])=>`<div><i style="background:${c}">${e}</i>${n}</div>`).join('')}</div>
+<div class="sec"><b>최근 완독</b><span>전체 ›</span></div>
+<div class="row">${[['k2','아몬드','손원평'],['k6','채식주의자','한강'],['k5','총 균 쇠','재레드 다이아몬드'],['k4','역사의 쓸모','최태성']].map(([k,t,a])=>`<div>${C(k,t,a)}<div class="bt">${t}<small>★ 4.5</small></div></div>`).join('')}</div>
+</div>${nav(0)}`;
+const cats=`${st.replace('#fff','var(--ink)')}<div class="scr"><div class="top2"><h2>나의 서재</h2></div>
+<div class="tabs"><span class="on">카테고리</span><span>책장</span><span>목록</span></div>
+<div class="tiles">${[['t1','역사',4,['k1','k7','k6']],['t2','소설',7,['k2','k4','k8']],['t3','과학',3,['k8','k3','k1']],['t4','경제·경영',2,['k6','k2']],['t5','철학',5,['k5','k1','k3']],['t6','자기계발',1,['k4']]].map(([t,n,c,ks])=>`<div class="tile ${t}"><b>${n}</b><small>${c}권</small><div class="st">${ks.map(k=>`<div class="cv ${k}"></div>`).join('')}</div></div>`).join('')}</div>
+</div>${nav(0)}`;
+const detail=`${st.replace('#fff','var(--ink)')}<div class="scr"><div class="dhero">${C('k1','사피엔스','유발 하라리')}<h2>사피엔스</h2><p>유발 하라리 · 김영사 · 역사</p><div class="stars">★★★★<s>★</s></div></div>
+<div class="stats3"><div><b>640</b><small>쪽</small></div><div><b>12일</b><small>읽은 날</small></div><div><b>3</b><small>수집 문장</small></div></div>
+<div class="prog"><div class="tr"><i style="width:42%"></i></div><div class="m"><span>268 / 640쪽</span><span>42%</span></div></div>
+<div class="btns"><button class="b1">쪽수 기록</button><button class="b2">문장 남기기</button></div>
+</div>${nav(0)}`;
+const D=[['L','D안 라이트','흰 바탕에 주황·빨강 물결, 진한 빨강 버튼, 카테고리별 선명한 색이에요.'],['D','D안 다크','짙은 남색 바탕에 같은 주황·빨강 포인트를 썼어요.']];
+document.getElementById('dirs').innerHTML=D.map(([k,t,d])=>`<section class="dir"><h2>${t}</h2><p class="d">${d}</p><div class="row3">${[['서재 홈',home],['카테고리',cats],['책 상세',detail]].map(([l,h])=>`<div><div class="phone ${k}">${h}</div><div class="lab">${l}</div></div>`).join('')}</div></section>`).join('');
+</script></body></html>
