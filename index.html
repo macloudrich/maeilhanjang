@@ -165,6 +165,45 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .mgrid button.now{outline:2px solid var(--accent);outline-offset:-2px}
 .mgrid button i{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--accent2)}
 .mgrid button small{display:block;font-size:.62rem;font-weight:600;color:var(--sub);margin-top:2px}.mgrid button.on small{color:inherit;opacity:.8}
+.libbar{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 12px;gap:8px}
+.viewseg{display:flex;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:12px;padding:3px;gap:3px}
+.viewseg button{border:0;background:none;padding:6px 12px;border-radius:9px;font-size:.78rem;font-weight:700;color:var(--sub);cursor:pointer}
+.viewseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.case{--back:#efe6d8;--plank:#c89b62;--plank2:#a87a45;--frame:#b98a52;--label:#fffaf0;--labelink:#5a3e1f;
+  border-radius:14px;padding:10px 10px 0;background:var(--frame);box-shadow:0 10px 30px rgba(0,0,0,.12),inset 0 0 0 1px rgba(0,0,0,.06)}
+.case.walnut{--back:#3b2a20;--plank:#6b4a33;--plank2:#4a3222;--frame:#5a3d2a;--label:#f3e7d6;--labelink:#3b2a20}
+.case.white{--back:#f5f6f4;--plank:#ffffff;--plank2:#d9dcd6;--frame:#e9ebe7;--label:#fff;--labelink:#3a3f45}
+.case.black{--back:#202326;--plank:#34383c;--plank2:#15171a;--frame:#2a2d31;--label:#3a3f45;--labelink:#eef0f2}
+.case.paper{--back:transparent;--plank:var(--ink);--plank2:var(--ink);--frame:transparent;--label:transparent;--labelink:var(--ink);box-shadow:none;padding:0}
+.case.paper .plank{height:3px;box-shadow:none;border-radius:2px}.case.paper .row-in{background:none;box-shadow:none}
+.shelf{margin-bottom:10px}
+.shelf-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 6px}
+.plate{border:0;background:var(--label);color:var(--labelink);font-weight:800;font-size:.8rem;padding:5px 12px;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.15);cursor:pointer}
+.plate small{font-weight:600;opacity:.65;margin-left:4px}
+.case.paper .plate{padding:5px 0;box-shadow:none;font-size:.95rem}
+.row-in{background:var(--back);border-radius:6px 6px 0 0;box-shadow:inset 0 10px 16px -8px rgba(0,0,0,.25);display:flex;align-items:flex-end;gap:3px;
+  overflow-x:auto;padding:14px 10px 0;min-height:150px;scrollbar-width:none}
+.row-in::-webkit-scrollbar{display:none}
+.plank{height:12px;background:linear-gradient(var(--plank),var(--plank2));border-radius:0 0 4px 4px;box-shadow:0 4px 6px rgba(0,0,0,.18)}
+.spine{flex-shrink:0;border-radius:3px 3px 1px 1px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset -3px 0 4px rgba(0,0,0,.18),inset 2px 0 2px rgba(255,255,255,.18),1px 0 1px rgba(0,0,0,.2);transition:transform .15s}
+.spine:active,.spine:hover{transform:translateY(-6px)}
+.spine span{writing-mode:vertical-rl;font-size:11px;font-weight:700;line-height:1.1;max-height:calc(100% - 22px);overflow:hidden;letter-spacing:.02em;padding:0 2px}
+.spine::before,.spine::after{content:"";position:absolute;left:3px;right:3px;height:2px;background:currentColor;opacity:.35;border-radius:1px}
+.spine::before{top:8px}.spine::after{bottom:8px}
+.spine i{position:absolute;bottom:0;left:0;height:3px;background:var(--accent2);border-radius:0 0 1px 1px}
+.facecover{flex-shrink:0;width:84px;height:126px;border-radius:3px;object-fit:cover;box-shadow:2px 3px 8px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  text-align:center;font-size:11px;font-weight:700;padding:6px;overflow:hidden}
+.shelf-empty{color:color-mix(in srgb,var(--labelink) 60%,transparent);font-size:.78rem;align-self:center;margin:0 auto 40px}
+.catpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.catpick button{border:0;border-radius:999px;padding:7px 12px;background:var(--soft);color:var(--ink);font-size:.8rem;font-weight:600;cursor:pointer}
+.catpick button.on{background:var(--accent);color:var(--accent-ink)}
+.catrow{display:flex;align-items:center;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+.catrow b{flex:1;font-size:.92rem}
+.styles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.styles button{border:0;background:none;cursor:pointer;font-size:.7rem;font-weight:700;color:var(--sub);padding:0}
+.styles button i{display:block;height:44px;border-radius:10px;margin-bottom:5px;border:2px solid transparent}
+.styles button.on{color:var(--ink)}.styles button.on i{border-color:var(--ink)}
 .fs-seg button{font-weight:700;white-space:nowrap;font-size:13px}
 </style>
 </head>
@@ -177,7 +216,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.07-2';
+const APP_VERSION='2026.12.08-1';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
@@ -274,6 +313,53 @@ function render(){
 function allTags(){const c={};db.books.forEach(b=>(b.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b))}
 const attrJ=v=>esc(JSON.stringify(v));
 function parseTags(v){return [...new Set(String(v||'').split(/[,#\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,10)}
+/* ===== 카테고리 (책장 칸) ===== */
+const DEFAULT_CATS=['소설','시·에세이','인문','철학','역사','사회·정치','경제·경영','자기계발','과학','기술·IT','예술·취미','종교','어린이·청소년','만화'];
+const UNCAT='__none';
+function cats(){if(!Array.isArray(db.categories)){db.categories=DEFAULT_CATS.map((n,i)=>({id:'c'+i,name:n}));save()}return db.categories}
+function catName(id){const c=cats().find(x=>x.id===id);return c?c.name:'미분류'}
+function catOf(b){return b.category&&cats().some(c=>c.id===b.category)?b.category:UNCAT}
+const SHELF_STYLES={oak:['원목','linear-gradient(#efe6d8 60%,#c89b62 60%)'],walnut:['월넛','linear-gradient(#3b2a20 60%,#6b4a33 60%)'],white:['화이트','linear-gradient(#f5f6f4 60%,#d9dcd6 60%)'],black:['블랙','linear-gradient(#202326 60%,#34383c 60%)'],paper:['라인','linear-gradient(transparent 62%,#16181d 62%,#16181d 66%,transparent 66%)']};
+const SPINE_COLORS=[['#2f4858','#f1e9da'],['#8c3b3b','#f6e7d3'],['#33658a','#eef3f7'],['#86bbd8','#14324a'],['#f6ae2d','#3d2a05'],['#f26419','#fff3e6'],['#55828b','#f0f6f5'],['#3b6064','#e8f0ee'],['#c9e4ca','#1f3d22'],['#87bba2','#16302a'],['#364958','#f1f1e6'],['#e9c46a','#3a2c05'],['#264653','#e6f1f1'],['#e76f51','#fff1ea'],['#6d597a','#f6eef7'],['#b56576','#fff0f3'],['#eaac8b','#3b1f12'],['#355070','#eef1f6'],['#a3b18a','#263018'],['#dad7cd','#2c2c24']];
+function hashStr(t){let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function spineHTML(b){const h=hashStr(b.id+b.title),[bg,fg]=SPINE_COLORS[h%SPINE_COLORS.length];const pg=b.pages||250;
+  const w=Math.round(Math.max(18,Math.min(42,12+pg/18))),ht=112+(h>>3)%34;
+  return`<div class="spine" style="width:${w}px;height:${ht}px;background:${bg};color:${fg}" title="${esc(b.title)}" onclick="go('book/${b.id}')"><span>${esc(b.title)}</span>${b.status==='reading'?`<i style="width:${pct(b)}%"></i>`:''}</div>`}
+function faceHTML(b){const h=hashStr(b.id+b.title),[bg,fg]=SPINE_COLORS[h%SPINE_COLORS.length];
+  return b.cover?`<img class="facecover" src="${esc(b.cover)}" referrerpolicy="no-referrer" loading="lazy" alt="${esc(b.title)}" onclick="go('book/${b.id}')">`
+    :`<div class="facecover" style="background:${bg};color:${fg}" onclick="go('book/${b.id}')">${esc(b.title)}</div>`}
+function shelvesHTML(list){const style=db.shelfStyle||'oak',face=db.shelfFace==='cover';const groups=[...cats().map(c=>c.id),UNCAT].map(id=>[id,list.filter(b=>catOf(b)===id)]);
+  const show=groups.filter(([id,bs])=>bs.length||(ui.showEmpty&&id!==UNCAT));
+  if(!show.length)return'';
+  return`<div class="case ${style}">${show.map(([id,bs])=>`<div class="shelf"><div class="shelf-head"><button class="plate" onclick="ui.cat='${id}';render()">${esc(id===UNCAT?'미분류':catName(id))}<small>${bs.length}</small></button></div>
+    <div class="row-in">${bs.length?bs.map(face?faceHTML:spineHTML).join(''):'<span class="shelf-empty">빈 칸이에요</span>'}</div><div class="plank"></div></div>`).join('')}</div>`}
+function shelfSettings(){modal(`<h3>책장 꾸미기</h3><b style="font-size:.84rem">책장 스타일</b>
+  <div class="styles">${Object.entries(SHELF_STYLES).map(([k,[n,g]])=>`<button class="${(db.shelfStyle||'oak')===k?'on':''}" onclick="db.shelfStyle='${k}';save();closeModal();render();shelfSettings()"><i style="background:${g}"></i>${n}</button>`).join('')}</div>
+  <b style="font-size:.84rem;display:block;margin-top:16px">책 꽂는 방식</b>
+  <div class="seg" style="margin-top:8px"><button class="${db.shelfFace!=='cover'?'on':''}" onclick="db.shelfFace='spine';save();closeModal();render();shelfSettings()">책등이 보이게</button><button class="${db.shelfFace==='cover'?'on':''}" onclick="db.shelfFace='cover';save();closeModal();render();shelfSettings()">표지가 보이게</button></div>
+  <label class="row muted" style="margin-top:6px"><input type="checkbox" style="width:auto" ${ui.showEmpty?'checked':''} onchange="ui.showEmpty=this.checked;render()"> 빈 카테고리 칸도 보여 주기</label>
+  <button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">닫기</button>`)}
+function catSelectHTML(sel){return`<select name="category" onchange="if(this.value==='__new'){const n=prompt('새 카테고리 이름');if(n&&n.trim()){const c=addCat(n);this.insertAdjacentHTML('beforeend','');this.innerHTML=catOptions(c.id)}else this.value='${UNCAT}'}">${catOptions(sel)}</select>`}
+function catOptions(sel){return [...cats().map(c=>[c.id,c.name]),[UNCAT,'미분류']].map(([id,n])=>`<option value="${id}" ${id===(sel||UNCAT)?'selected':''}>${esc(n)}</option>`).join('')+'<option value="__new">+ 새 카테고리 만들기…</option>'}
+function addCat(name){name=String(name).trim().slice(0,20);const ex=cats().find(c=>c.name===name);if(ex)return ex;const c={id:'c'+uid(),name};cats().push(c);save();return c}
+function moveBook(id){const b=book(id);modal(`<h3>카테고리 옮기기</h3><p class="muted" style="margin-top:-6px">『${esc(b.title)}』을(를) 꽂을 칸을 고르세요.</p>
+  <div class="catpick">${[...cats().map(c=>[c.id,c.name]),[UNCAT,'미분류']].map(([cid,n])=>`<button class="${catOf(b)===cid?'on':''}" onclick="setCat('${id}','${cid}')">${esc(n)}</button>`).join('')}</div>
+  <div class="row" style="gap:8px;margin-top:14px"><input type="text" id="newcat" placeholder="새 카테고리 이름"><button class="btn" onclick="const v=$('#newcat').value.trim();if(v){setCat('${id}',addCat(v).id)}">만들고 옮기기</button></div>`)}
+function setCat(id,cid){const b=book(id);b.category=cid===UNCAT?'':cid;touch(id);closeModal();render();toast(`${cid===UNCAT?'미분류':catName(cid)} 칸으로 옮겼어요`)}
+function manageCats(){const draw=()=>{const cs=cats();const cnt=id=>db.books.filter(b=>catOf(b)===id).length;
+  $('#catbody').innerHTML=cs.map((c,i)=>`<div class="catrow"><b>${esc(c.name)} <span class="muted">${cnt(c.id)}권</span></b>
+    <button class="iconbtn" ${i?'':'disabled'} onclick="window._cat('up',${i})">▲</button><button class="iconbtn" ${i<cs.length-1?'':'disabled'} onclick="window._cat('down',${i})">▼</button>
+    <button class="iconbtn" onclick="window._cat('ren',${i})">이름</button><button class="iconbtn" onclick="window._cat('del',${i})">삭제</button></div>`).join('')};
+  window._cat=(op,i)=>{const cs=cats();const c=cs[i];
+    if(op==='up'&&i>0)[cs[i-1],cs[i]]=[cs[i],cs[i-1]];
+    if(op==='down'&&i<cs.length-1)[cs[i+1],cs[i]]=[cs[i],cs[i+1]];
+    if(op==='ren'){const n=prompt('새 이름',c.name);if(n&&n.trim())c.name=n.trim().slice(0,20)}
+    if(op==='del'){const n=db.books.filter(b=>b.category===c.id).length;if(!confirm(`"${c.name}" 칸을 지울까요?${n?`\n안에 있는 책 ${n}권은 미분류로 옮겨져요.`:''}`))return;
+      db.books.forEach(b=>{if(b.category===c.id)b.category=''});cs.splice(i,1)}
+    save();draw()};
+  modal(`<h3>카테고리 관리</h3><p class="muted" style="margin-top:-6px">책장에 보이는 순서대로예요. 지운 칸의 책은 미분류로 옮겨져요.</p><div id="catbody"></div>
+   <div class="row" style="gap:8px;margin-top:12px"><input type="text" id="addcat" placeholder="새 카테고리 이름"><button class="btn" onclick="const v=$('#addcat').value.trim();if(v){addCat(v);$('#addcat').value='';window._cat('noop',0)}">추가</button></div>
+   <button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeModal();render()">완료</button>`);draw()}
 function library(){
   $('#title').textContent='나의 서재';
   $('#hdr-act').innerHTML=`<button class="iconbtn" onclick="go('settings')" aria-label="설정">⚙︎ 설정</button>`;
@@ -282,6 +368,7 @@ function library(){
   let list=f==='all'?db.books:db.books.filter(b=>b.status===f);
   const tags=allTags();if(ui.tag&&!tags.includes(ui.tag))ui.tag='';
   if(ui.tag)list=list.filter(b=>(b.tags||[]).includes(ui.tag));
+  const view=db.libView||'shelf';if(ui.cat&&ui.cat!==UNCAT&&!cats().some(c=>c.id===ui.cat))ui.cat='';if(ui.cat)list=list.filter(b=>catOf(b)===ui.cat);
   const years=[...new Set(db.books.filter(b=>b.status==='done'&&b.endDate).map(b=>b.endDate.slice(0,4)))].sort().reverse();
   if(f==='done'&&ui.year)list=list.filter(b=>(b.endDate||'').startsWith(ui.year));
   list=[...list].sort(f==='done'?(a,b)=>(b.endDate||'').localeCompare(a.endDate||''):(a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -293,7 +380,10 @@ function library(){
      `<button class="chip ${f===k?'on':''}" onclick="ui.filter='${k}';render()">${l} ${counts[k]}</button>`).join('')}</div>
    ${f==='done'&&years.length?`<div class="chips sub"><button class="chip ${!ui.year?'on':''}" onclick="ui.year='';render()">모든 해</button>${years.map(y=>`<button class="chip ${ui.year===y?'on':''}" onclick="ui.year='${y}';render()">${y}년</button>`).join('')}</div>`:''}
    ${tags.length?`<div class="chips sub"><button class="chip ${!ui.tag?'on':''}" onclick="ui.tag='';render()">모든 태그</button>${tags.map(t=>`<button class="chip ${ui.tag===t?'on':''}" onclick="ui.tag=${attrJ(t)};render()"># ${esc(t)}</button>`).join('')}</div>`:''}
-   ${list.length?`<div class="grid">${list.map(b=>`
+   <div class="libbar"><div class="viewseg"><button class="${view==='shelf'?'on':''}" onclick="db.libView='shelf';save();render()">책장</button><button class="${view==='grid'?'on':''}" onclick="db.libView='grid';save();render()">목록</button></div>
+    <span class="row" style="gap:2px">${view==='shelf'?`<button class="iconbtn" onclick="shelfSettings()">책장 꾸미기</button>`:''}<button class="iconbtn" onclick="manageCats()">카테고리</button></span></div>
+   ${ui.cat?`<div class="chips sub"><button class="chip on" onclick="ui.cat='';render()">${esc(ui.cat===UNCAT?'미분류':catName(ui.cat))} ✕</button></div>`:''}
+   ${list.length&&view==='shelf'?shelvesHTML(list):list.length?`<div class="grid">${list.map(b=>`
      <div class="book" onclick="go('book/${b.id}')">${coverHTML(b)}
        <div class="t">${esc(b.title)}</div><div class="a">${esc(b.authors||'')}</div>
        ${b.status==='reading'?`<div class="bar"><i style="width:${pct(b)}%"></i></div><div class="a">${pct(b)}%</div>`:''}
@@ -375,6 +465,7 @@ function pickResult(i){const r=ui.results[i];
 function modal(html){const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML=`<div class="modal">${html}</div>`;
   bg.addEventListener('click',e=>{if(e.target===bg)closeModal()});document.body.appendChild(bg);return bg}
 function closeModal(){stopScan();document.querySelectorAll('.modal-bg').forEach(m=>m.remove())}
+function pre_cat(){return ui.cat&&ui.cat!==UNCAT?ui.cat:(db.lastCat||'')}
 function addTagTo(t){const i=$('#ef')&&$('#ef').tags;if(!i)return;const cur=parseTags(i.value);if(!cur.includes(t))cur.push(t);i.value=cur.join(', ')}
 function openEdit(id,pre,dup){
   const b=id?book(id):Object.assign({title:'',authors:'',publisher:'',pages:'',isbn:'',cover:'',status:'reading'},pre||{});
@@ -387,6 +478,7 @@ function openEdit(id,pre,dup){
       <div class="field" style="width:110px"><label>전체 쪽수</label><input type="number" name="pages" min="0" value="${esc(b.pages||'')}"></div></div>
     <div class="row between" style="margin:-4px 0 10px"><span class="muted" id="pgstat"></span><button type="button" class="iconbtn" onclick="autoPages()">쪽수 찾기</button></div>
     <div class="field"><label>ISBN</label><input type="text" name="isbn" value="${esc(b.isbn)}"></div>
+    <div class="field"><label>카테고리 (책장 칸)</label>${catSelectHTML(id?(catOf(b)):pre_cat())}</div>
     <div class="field"><label>장르·태그 (쉼표로 구분)</label><input type="text" name="tags" value="${esc((b.tags||[]).join(', '))}" placeholder="예: 소설, 에세이, 2026 북클럽">
      ${allTags().length?`<div class="tagrow">${allTags().slice(0,12).map(t=>`<button type="button" class="tag" onclick="addTagTo(${attrJ(t)})">+ ${esc(t)}</button>`).join('')}</div>`:''}</div>
     <div class="field"><label>표지 이미지 주소 (선택)</label><input type="text" name="cover" value="${esc(b.cover)}"></div>
@@ -397,11 +489,11 @@ function openEdit(id,pre,dup){
   let st=b.status;
   const seg=$('#st');if(seg)seg.onclick=e=>{const k=e.target.dataset.k;if(!k)return;st=k;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k))};
   $('#ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-    const data={title:f.get('title').trim(),authors:f.get('authors').trim(),publisher:f.get('publisher').trim(),pages:+f.get('pages')||0,isbn:f.get('isbn').trim(),cover:f.get('cover').trim(),tags:parseTags(f.get('tags'))};
+    const data={title:f.get('title').trim(),authors:f.get('authors').trim(),publisher:f.get('publisher').trim(),pages:+f.get('pages')||0,isbn:f.get('isbn').trim(),cover:f.get('cover').trim(),tags:parseTags(f.get('tags')),category:(v=>v===UNCAT||v==='__new'?'':v)(f.get('category'))};
     if(id){Object.assign(b,data,{updatedAt:Date.now()});save();closeModal();render();toast('수정했어요');return}
     const nb={id:uid(),...data,description:b.description||'',status:st,currentPage:0,rating:0,review:'',
       startDate:st==='reading'||st==='done'?today():'',endDate:st==='done'?today():'',logs:[],quotes:[],memos:[],createdAt:Date.now(),updatedAt:Date.now()};
-    db.books.push(nb);save();closeModal();toast('서재에 추가했어요');go('book/'+nb.id);
+    db.lastCat=nb.category||'';db.books.push(nb);save();closeModal();toast('서재에 추가했어요');go('book/'+nb.id);
   };
 }
 
@@ -433,6 +525,7 @@ function bookView(id){
     <div style="min-width:0"><h2>${esc(b.title)}</h2><div class="muted">${esc(b.authors)}</div>
      <div class="muted">${[esc(b.publisher),b.pages?b.pages+'쪽':''].filter(Boolean).join(' · ')}</div>
      ${(b.tags||[]).length?`<div class="tagrow">${b.tags.map(t=>`<button class="tag" onclick="ui.tag=${attrJ(t)};ui.filter='all';go('library')"># ${esc(t)}</button>`).join('')}</div>`:''}
+     <button class="tag" style="margin-top:6px" onclick="moveBook('${b.id}')">📚 ${esc(catName(catOf(b)))} · 옮기기</button><br>
      <button class="btn ghost small" style="margin-top:8px" onclick="storeSheet(${attrJ({isbn:b.isbn,title:b.title,authors:b.authors})})">서점에서 자세히 보기</button>
      <div class="muted" style="margin-top:6px">${b.startDate?'시작 '+b.startDate:''}${b.endDate?'<br>완독 '+b.endDate:''}</div></div></div>
    <div class="seg">${Object.entries(STATUS).map(([k,l])=>`<button class="${b.status===k?'on':''}" onclick="setStatus('${id}','${k}')">${l}</button>`).join('')}</div>
@@ -747,11 +840,15 @@ function cleanBackup(raw){const d=raw&&raw.app==='maeilhanjang'&&raw.data?raw.da
     logs:arr(b.logs).filter(l=>l&&isDate(l.date)).map(l=>({date:l.date,page:num(l.page),read:num(l.read)})),
     quotes:arr(b.quotes).filter(q=>q&&str(q.text)).map(q=>({id:str(q.id)||uid(),text:str(q.text),page:q.page?num(q.page):'',note:str(q.note),date:isDate(q.date)?q.date:today()})),
     memos:arr(b.memos).filter(m=>m&&str(m.text)).map(m=>({id:str(m.id)||uid(),text:str(m.text),date:isDate(m.date)?m.date:today()})),
-    createdAt:num(b.createdAt)||Date.now(),updatedAt:num(b.updatedAt)||Date.now()}));
+    category:str(b.category),createdAt:num(b.createdAt)||Date.now(),updatedAt:num(b.updatedAt)||Date.now()}));
   if(d.books.length&&!books.length)throw new Error('읽을 수 있는 책 기록이 없어요');
   return{books,checkins:arr(d.checkins).filter(isDate),dailyGoal:num(d.dailyGoal),goal:num(d.goal),fontSize:FS[d.fontSize]?d.fontSize:undefined,
-    theme:THEMES[d.theme]?d.theme:undefined,kakaoKey:undefined,lastBackup:isDate(d.lastBackup)?d.lastBackup:undefined}}
+    theme:THEMES[d.theme]?d.theme:undefined,kakaoKey:undefined,
+    categories:Array.isArray(d.categories)?d.categories.filter(c=>c&&str(c.id)&&str(c.name)).map(c=>({id:str(c.id),name:str(c.name).slice(0,20)})):undefined,
+    shelfStyle:SHELF_STYLES[d.shelfStyle]?d.shelfStyle:undefined,shelfFace:d.shelfFace==='cover'?'cover':undefined,libView:d.libView==='grid'?'grid':undefined,lastBackup:isDate(d.lastBackup)?d.lastBackup:undefined}}
 function mergeInto(cur,inc){const out=JSON.parse(JSON.stringify(cur));const byId=new Map(out.books.map(b=>[b.id,b]));let added=0,updated=0;
+  if(inc.categories){out.categories=out.categories||DEFAULT_CATS.map((n,i)=>({id:'c'+i,name:n}));const map={};inc.categories.forEach(c=>{const ex=out.categories.find(x=>x.name===c.name);if(ex)map[c.id]=ex.id;else{const nc=out.categories.some(x=>x.id===c.id)?{id:'c'+uid(),name:c.name}:c;out.categories.push(nc);map[c.id]=nc.id}});
+    inc.books.forEach(b=>{if(b.category)b.category=map[b.category]||''})}
   for(const b of inc.books){const ex=byId.get(b.id)||out.books.find(x=>x.isbn&&x.isbn===b.isbn&&b.isbn);
     if(!ex){out.books.push(b);added++;continue}
     const old={quotes:ex.quotes||[],memos:ex.memos||[],logs:ex.logs||[]};
