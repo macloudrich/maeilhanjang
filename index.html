@@ -253,7 +253,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.08-7';
+const APP_VERSION='2026.12.08-8';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
@@ -504,9 +504,9 @@ async function doSearch(q){
 }
 /* ISBN으로 전체 쪽수 찾기: 알라딘(중계 서버) → Open Library → Google Books */
 /* ISBN으로 쪽수·분류 정보 찾기: 중계 서버(국립중앙도서관) → Open Library → Google Books */
-async function findMeta(isbn){isbn=String(isbn||'').replace(/[^0-9X]/gi,'');const m={pages:0,kdc:'',ea:'',subjects:[]};if(!isbn)return m;
+async function findMeta(isbn){isbn=String(isbn||'').replace(/[^0-9X]/gi,'');const m={pages:0,kdc:'',ea:'',subject:'',subjects:[]};if(!isbn)return m;
   const tries=[
-    async()=>{if(!SEARCH_PROXY)return;const j=await (await fetch(`${SEARCH_PROXY}/pages?isbn=${isbn}`)).json();m.pages=m.pages||+j.pages||0;m.kdc=m.kdc||j.kdc||'';m.ea=m.ea||j.ea||''},
+    async()=>{if(!SEARCH_PROXY)return;const j=await (await fetch(`${SEARCH_PROXY}/pages?isbn=${isbn}`)).json();m.pages=m.pages||+j.pages||0;m.kdc=m.kdc||j.kdc||'';m.ea=m.ea||j.ea||'';m.subject=m.subject||j.subject||''},
     async()=>{const j=(await (await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`)).json())['ISBN:'+isbn]||{};m.pages=m.pages||+j.number_of_pages||0;(j.subjects||[]).forEach(x=>m.subjects.push(String(x.name||x)))},
     async()=>{const j=await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`)).json();const v=(j.items&&j.items[0].volumeInfo)||{};m.pages=m.pages||+v.pageCount||0;(v.categories||[]).forEach(x=>m.subjects.push(String(x)))}];
   for(const t of tries){try{await t()}catch(e){}if(m.pages&&(m.kdc||m.ea||m.subjects.length))break}
@@ -528,6 +528,7 @@ function guessCat(m){let name='',why='';
   if(m.ea&&/^[47]/.test(m.ea)){name='어린이·청소년';why='ISBN 부가기호(아동·청소년)'}
   if(!name&&m.kdc){name=kdcToCat(m.kdc);if(name)why='한국십진분류 '+m.kdc}
   if(!name&&m.ea){name=kdcToCat(m.ea.slice(2))||(m.ea[2]==='8'?'소설':'');if(name)why='ISBN 부가기호 '+m.ea}
+  if(!name&&/^\d$/.test(m.subject)){name=kdcToCat(m.subject+'00')||(m.subject==='8'?'소설':'');if(name)why='국립중앙도서관 주제 분류'}
   if(!name&&m.subjects.length){name=subjToCat(m.subjects);if(name)why='해외 도서 주제어'}
   const c=name&&cats().find(x=>x.name===name);return c?{id:c.id,name:c.name,why}:null}
 async function autoPages(){const f=$('#ef');if(!f)return;const isbn=f.isbn.value.trim();const st=$('#pgstat'),cs=$('#catstat'),isNew=!f.dataset.id;
