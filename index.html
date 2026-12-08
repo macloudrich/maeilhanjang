@@ -90,7 +90,9 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .stars span{position:relative;padding:0 1px}
 .stars span.half,.mini-stars .half{background:linear-gradient(90deg,var(--accent2) 50%,var(--line) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mini-stars{color:var(--line);letter-spacing:-1px}
-.rate-num{font-size:.85rem;font-weight:700;color:var(--sub);margin-left:6px;align-self:center}
+.badge-title{display:inline-flex;align-items:center;white-space:nowrap;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--accent);font-size:.8rem;font-weight:800;margin-bottom:8px}
+.stars{margin-top:2px}
+.rate-num{min-width:3.2em;font-size:.85rem;font-weight:700;color:var(--sub);margin-left:6px;align-self:center}
 .quote{position:relative;padding:4px 0 4px 16px;margin:6px 0 10px;line-height:1.75;font-size:1rem;font-weight:500;white-space:pre-wrap}
 .quote::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:4px;background:var(--accent2)}
 .entry{border-bottom:1px solid var(--line);padding:12px 0}
@@ -243,7 +245,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.08-5';
+const APP_VERSION='2026.12.08-6';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
@@ -607,8 +609,8 @@ function bookView(id){
       <label class="muted">시작일 <input type="date" value="${b.startDate||''}" onchange="setDate('${id}','startDate',this.value)" style="width:auto;padding:4px 8px"></label>
       ${b.status==='done'?`<label class="muted">완독일 <input type="date" value="${b.endDate||''}" onchange="setDate('${id}','endDate',this.value)" style="width:auto;padding:4px 8px"></label>`:''}
      </div></div>`:''}
-   <div class="card"><div class="row between"><b>나의 평가</b>
-     <div class="stars">${[1,2,3,4,5].map(n=>`<span class="${n<=b.rating?'on':n-.5===b.rating?'half':''}" onclick="rate('${id}',${n}-(event.offsetX<this.offsetWidth/2?.5:0))">★</span>`).join('')}${b.rating?`<span class="rate-num">${b.rating}</span>`:''}</div><div class="muted" style="font-size:.72rem;margin-top:2px">별의 왼쪽을 누르면 반 개, 오른쪽을 누르면 한 개예요</div></div>
+   <div class="card"><span class="badge-title">나의 평가</span>
+     <div class="stars" id="stars">${rateStars(b)}</div><div class="muted" style="font-size:.72rem;margin-top:4px">별 왼쪽은 반 개, 오른쪽은 한 개</div>
      <input type="text" style="margin-top:10px" placeholder="한줄평" value="${esc(b.review)}" onchange="book('${id}').review=this.value;touch('${id}')"></div>
    <div class="seg" style="margin-top:6px">
      <button class="${t==='record'?'on':''}" onclick="ui.bookTab='record';render()">문장 ${b.quotes.length}</button>
@@ -619,7 +621,8 @@ function bookView(id){
 function setDate(id,k,v){const b=book(id);b[k]=v;touch(id)}
 function touch(id){book(id).updatedAt=Date.now();save()}
 function starsHTML(r){return[1,2,3,4,5].map(n=>`<span class="${n<=r?'on':n-.5===r?'half':''}">★</span>`).join('')}
-function rate(id,n){const b=book(id);b.rating=b.rating===n?0:n;touch(id);render()}
+function rateStars(b){return [1,2,3,4,5].map(n=>`<span class="${n<=b.rating?'on':n-.5===b.rating?'half':''}" onclick="rate('${b.id}',${n}-(event.offsetX<this.offsetWidth/2?.5:0))">★</span>`).join('')+`<span class="rate-num">${b.rating?b.rating+' / 5':''}</span>`}
+function rate(id,n){const b=book(id);b.rating=b.rating===n?0:n;touch(id);const el=$('#stars');if(el)el.innerHTML=rateStars(b);else render()}
 function delBook(id){modal(`<h3>이 책을 삭제할까요?</h3><p class="muted">수집한 문장과 메모도 함께 지워져요.</p>
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" onclick="closeModal()">취소</button>
   <button class="btn danger" onclick="db.books=db.books.filter(b=>b.id!=='${id}');save();closeModal();go('library')">삭제</button></div>`)}

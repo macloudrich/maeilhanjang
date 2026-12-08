@@ -1,4 +1,4 @@
-const VERSION='2026.12.08-5';
+const VERSION='2026.12.08-6';
 const C='maeilhanjang-'+VERSION;
 const FILES=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
