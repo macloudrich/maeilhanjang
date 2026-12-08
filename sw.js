@@ -1,4 +1,4 @@
-const VERSION='2026.12.08-1';
+const VERSION='2026.12.08-2';
 const C='maeilhanjang-'+VERSION;
 const FILES=['./','index.html','manifest.webmanifest','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});

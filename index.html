@@ -182,18 +182,30 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 .plate small{font-weight:600;opacity:.65;margin-left:4px}
 .case.paper .plate{padding:5px 0;box-shadow:none;font-size:.95rem}
 .row-in{background:var(--back);border-radius:6px 6px 0 0;box-shadow:inset 0 10px 16px -8px rgba(0,0,0,.25);display:flex;align-items:flex-end;gap:3px;
-  overflow-x:auto;padding:14px 10px 0;min-height:150px;scrollbar-width:none}
+  overflow-x:auto;padding:16px 10px 0;min-height:196px;scrollbar-width:none}
 .row-in::-webkit-scrollbar{display:none}
 .plank{height:12px;background:linear-gradient(var(--plank),var(--plank2));border-radius:0 0 4px 4px;box-shadow:0 4px 6px rgba(0,0,0,.18)}
-.spine{flex-shrink:0;border-radius:3px 3px 1px 1px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  box-shadow:inset -3px 0 4px rgba(0,0,0,.18),inset 2px 0 2px rgba(255,255,255,.18),1px 0 1px rgba(0,0,0,.2);transition:transform .15s}
-.spine:active,.spine:hover{transform:translateY(-6px)}
-.spine span{writing-mode:vertical-rl;font-size:11px;font-weight:700;line-height:1.1;max-height:calc(100% - 22px);overflow:hidden;letter-spacing:.02em;padding:0 2px}
-.spine::before,.spine::after{content:"";position:absolute;left:3px;right:3px;height:2px;background:currentColor;opacity:.35;border-radius:1px}
-.spine::before{top:8px}.spine::after{bottom:8px}
-.spine i{position:absolute;bottom:0;left:0;height:3px;background:var(--accent2);border-radius:0 0 1px 1px}
-.facecover{flex-shrink:0;width:84px;height:126px;border-radius:3px;object-fit:cover;box-shadow:2px 3px 8px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;
-  text-align:center;font-size:11px;font-weight:700;padding:6px;overflow:hidden}
+.spine{flex-shrink:0;border-radius:2px 3px 3px 2px;position:relative;cursor:pointer;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9px 0 8px;transition:transform .2s ease,box-shadow .2s;
+  box-shadow:1px 0 0 rgba(0,0,0,.25),2px 1px 4px rgba(0,0,0,.18)}
+.spine::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(255,255,255,.16) 9%,rgba(255,255,255,.05) 22%,rgba(0,0,0,0) 55%,rgba(0,0,0,.12) 88%,rgba(0,0,0,.32) 100%)}
+.spine:active,.spine:hover{transform:translateY(-8px);box-shadow:1px 0 0 rgba(0,0,0,.25),3px 6px 10px rgba(0,0,0,.25)}
+.spine .bd{width:calc(100% - 8px);height:3px;border-top:1px solid var(--ac);border-bottom:1px solid var(--ac);opacity:.85;flex-shrink:0}
+.spine .tt{writing-mode:vertical-rl;font-size:12px;font-weight:700;line-height:1.15;letter-spacing:.04em;flex:1;min-height:0;overflow:hidden;margin:7px 0 5px;max-width:100%;
+  white-space:nowrap;text-overflow:ellipsis}
+.spine .au{writing-mode:vertical-rl;font-size:8.5px;font-weight:500;opacity:.75;letter-spacing:.04em;max-height:44px;overflow:hidden;white-space:nowrap;flex-shrink:0}
+.spine .pb{width:9px;height:9px;border-radius:50%;border:1px solid var(--ac);margin-top:6px;flex-shrink:0;opacity:.9}
+.spine.thin .au{display:none}
+.spine i{position:absolute;bottom:0;left:0;height:3px;background:var(--accent2)}
+.facewrap{flex-shrink:0;position:relative;cursor:pointer;transition:transform .2s}
+.facewrap:active,.facewrap:hover{transform:translateY(-6px)}
+.facewrap::after{content:"";position:absolute;inset:0;border-radius:2px 4px 4px 2px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.25) 0,rgba(255,255,255,.25) 2.5%,rgba(0,0,0,.08) 5%,transparent 9%,transparent 94%,rgba(255,255,255,.12) 100%)}
+.facecover{display:block;width:84px;height:122px;border-radius:2px 4px 4px 2px;object-fit:cover;box-shadow:3px 4px 10px rgba(0,0,0,.28),1px 0 0 rgba(0,0,0,.15)}
+.facecover.plain{display:flex;flex-direction:column;justify-content:space-between;padding:12px 9px;font-size:11px;font-weight:700;line-height:1.3;overflow:hidden}
+.facecover.plain small{font-size:9px;font-weight:500;opacity:.75}
+.facecover.plain .bd{height:3px;border-top:1px solid var(--ac);border-bottom:1px solid var(--ac);opacity:.8}
 .shelf-empty{color:color-mix(in srgb,var(--labelink) 60%,transparent);font-size:.78rem;align-self:center;margin:0 auto 40px}
 .catpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .catpick button{border:0;border-radius:999px;padding:7px 12px;background:var(--soft);color:var(--ink);font-size:.8rem;font-weight:600;cursor:pointer}
@@ -216,7 +228,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.08-1';
+const APP_VERSION='2026.12.08-2';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
@@ -320,14 +332,33 @@ function cats(){if(!Array.isArray(db.categories)){db.categories=DEFAULT_CATS.map
 function catName(id){const c=cats().find(x=>x.id===id);return c?c.name:'미분류'}
 function catOf(b){return b.category&&cats().some(c=>c.id===b.category)?b.category:UNCAT}
 const SHELF_STYLES={oak:['원목','linear-gradient(#efe6d8 60%,#c89b62 60%)'],walnut:['월넛','linear-gradient(#3b2a20 60%,#6b4a33 60%)'],white:['화이트','linear-gradient(#f5f6f4 60%,#d9dcd6 60%)'],black:['블랙','linear-gradient(#202326 60%,#34383c 60%)'],paper:['라인','linear-gradient(transparent 62%,#16181d 62%,#16181d 66%,transparent 66%)']};
-const SPINE_COLORS=[['#2f4858','#f1e9da'],['#8c3b3b','#f6e7d3'],['#33658a','#eef3f7'],['#86bbd8','#14324a'],['#f6ae2d','#3d2a05'],['#f26419','#fff3e6'],['#55828b','#f0f6f5'],['#3b6064','#e8f0ee'],['#c9e4ca','#1f3d22'],['#87bba2','#16302a'],['#364958','#f1f1e6'],['#e9c46a','#3a2c05'],['#264653','#e6f1f1'],['#e76f51','#fff1ea'],['#6d597a','#f6eef7'],['#b56576','#fff0f3'],['#eaac8b','#3b1f12'],['#355070','#eef1f6'],['#a3b18a','#263018'],['#dad7cd','#2c2c24']];
+const SPINE_COLORS=['#1f2a44','#2d4a3e','#6b2737','#2b2b2b','#b08d57','#ece4d4','#4a5a6a','#5c5f3a','#23395b','#8a4b32','#d9d2c3','#3e3a4f','#7a8b7f','#c4b59a'];
 function hashStr(t){let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
-function spineHTML(b){const h=hashStr(b.id+b.title),[bg,fg]=SPINE_COLORS[h%SPINE_COLORS.length];const pg=b.pages||250;
-  const w=Math.round(Math.max(18,Math.min(42,12+pg/18))),ht=112+(h>>3)%34;
-  return`<div class="spine" style="width:${w}px;height:${ht}px;background:${bg};color:${fg}" title="${esc(b.title)}" onclick="go('book/${b.id}')"><span>${esc(b.title)}</span>${b.status==='reading'?`<i style="width:${pct(b)}%"></i>`:''}</div>`}
-function faceHTML(b){const h=hashStr(b.id+b.title),[bg,fg]=SPINE_COLORS[h%SPINE_COLORS.length];
-  return b.cover?`<img class="facecover" src="${esc(b.cover)}" referrerpolicy="no-referrer" loading="lazy" alt="${esc(b.title)}" onclick="go('book/${b.id}')">`
-    :`<div class="facecover" style="background:${bg};color:${fg}" onclick="go('book/${b.id}')">${esc(b.title)}</div>`}
+function lum(hex){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function inkFor(bg){return lum(bg)>.36?['#1d1d1f','#8a6d3b']:['#f5f1e8','#c9a96e']}
+function spineLook(b){if(b.spine&&b.spine.src===b.cover)return b.spine;const bg=SPINE_COLORS[hashStr(b.id+b.title)%SPINE_COLORS.length];const[fg,ac]=inkFor(bg);return{bg,fg,ac}}
+function spineHTML(b){const h=hashStr(b.id+b.title),L=spineLook(b),pg=b.pages||260;
+  const w=Math.round(Math.max(22,Math.min(38,16+pg/30))),ht=158+(h>>3)%26,au=(b.authors||'').split(/[,·]/)[0].replace(/\s*\(.*?\)/g,'').trim().slice(0,8);
+  return`<div class="spine${w<26?' thin':''}" data-sp="${b.id}" style="width:${w}px;height:${ht}px;background:${L.bg};color:${L.fg};--ac:${L.ac}" title="${esc(b.title)}" onclick="go('book/${b.id}')">
+   <div class="bd"></div><span class="tt">${esc(b.title)}</span>${au?`<span class="au">${esc(au)}</span>`:''}${b.status==='reading'?`<i style="width:${pct(b)}%"></i>`:''}</div>`}
+function faceHTML(b){const L=spineLook(b);
+  return`<div class="facewrap" onclick="go('book/${b.id}')">${b.cover?`<img class="facecover" src="${esc(b.cover)}" referrerpolicy="no-referrer" loading="lazy" alt="${esc(b.title)}">`
+    :`<div class="facecover plain" style="background:${L.bg};color:${L.fg};--ac:${L.ac}"><div class="bd"></div><span>${esc(b.title)}</span><small>${esc((b.authors||'').slice(0,20))}</small></div>`}</div>`}
+/* 표지에서 책등 색 뽑기: 표지 왼쪽(책등에 가까운 쪽) 색을 우선으로 대표색·보조색을 찾아 저장 */
+let spineBusy=false;
+async function extractSpines(){if(spineBusy)return;spineBusy=true;
+  try{for(const b of db.books){if(!b.cover||(b.spine&&b.spine.src===b.cover))continue;
+    const img=await loadImg(b.cover);if(!img)continue;
+    try{const W=30,H=44,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+      const bins=new Map();for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4;const k=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4);const wgt=X<W*.3?3:1;
+        const e=bins.get(k)||{n:0,r:0,g:0,b:0};e.n+=wgt;e.r+=d[i]*wgt;e.g+=d[i+1]*wgt;e.b+=d[i+2]*wgt;bins.set(k,e)}
+      const top=[...bins.values()].sort((a,c)=>c.n-a.n).map(e=>[e.r/e.n,e.g/e.n,e.b/e.n]);
+      const hex=v=>'#'+v.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('');const bg=hex(top[0]);
+      const far=top.slice(1).find(v=>Math.abs(v[0]-top[0][0])+Math.abs(v[1]-top[0][1])+Math.abs(v[2]-top[0][2])>140);
+      let[fg,ac]=inkFor(bg);if(far){const fh=hex(far);if(Math.abs(lum(fh)-lum(bg))>.3)ac=fh}
+      b.spine={src:b.cover,bg,fg,ac}}catch(e){b.spine={src:b.cover,...spineLook({id:b.id,title:b.title})}}
+    save();const el=document.querySelector(`[data-sp="${b.id}"]`);if(el){el.style.background=b.spine.bg;el.style.color=b.spine.fg;el.style.setProperty('--ac',b.spine.ac)}}}
+  finally{spineBusy=false}}
 function shelvesHTML(list){const style=db.shelfStyle||'oak',face=db.shelfFace==='cover';const groups=[...cats().map(c=>c.id),UNCAT].map(id=>[id,list.filter(b=>catOf(b)===id)]);
   const show=groups.filter(([id,bs])=>bs.length||(ui.showEmpty&&id!==UNCAT));
   if(!show.length)return'';
@@ -383,7 +414,7 @@ function library(){
    <div class="libbar"><div class="viewseg"><button class="${view==='shelf'?'on':''}" onclick="db.libView='shelf';save();render()">책장</button><button class="${view==='grid'?'on':''}" onclick="db.libView='grid';save();render()">목록</button></div>
     <span class="row" style="gap:2px">${view==='shelf'?`<button class="iconbtn" onclick="shelfSettings()">책장 꾸미기</button>`:''}<button class="iconbtn" onclick="manageCats()">카테고리</button></span></div>
    ${ui.cat?`<div class="chips sub"><button class="chip on" onclick="ui.cat='';render()">${esc(ui.cat===UNCAT?'미분류':catName(ui.cat))} ✕</button></div>`:''}
-   ${list.length&&view==='shelf'?shelvesHTML(list):list.length?`<div class="grid">${list.map(b=>`
+   ${list.length&&view==='shelf'?(setTimeout(extractSpines,50),shelvesHTML(list)):list.length?`<div class="grid">${list.map(b=>`
      <div class="book" onclick="go('book/${b.id}')">${coverHTML(b)}
        <div class="t">${esc(b.title)}</div><div class="a">${esc(b.authors||'')}</div>
        ${b.status==='reading'?`<div class="bar"><i style="width:${pct(b)}%"></i></div><div class="a">${pct(b)}%</div>`:''}
