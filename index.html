@@ -228,7 +228,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.08-2';
+const APP_VERSION='2026.12.08-3';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
@@ -370,7 +370,7 @@ function shelfSettings(){modal(`<h3>책장 꾸미기</h3><b style="font-size:.84
   <div class="seg" style="margin-top:8px"><button class="${db.shelfFace!=='cover'?'on':''}" onclick="db.shelfFace='spine';save();closeModal();render();shelfSettings()">책등이 보이게</button><button class="${db.shelfFace==='cover'?'on':''}" onclick="db.shelfFace='cover';save();closeModal();render();shelfSettings()">표지가 보이게</button></div>
   <label class="row muted" style="margin-top:6px"><input type="checkbox" style="width:auto" ${ui.showEmpty?'checked':''} onchange="ui.showEmpty=this.checked;render()"> 빈 카테고리 칸도 보여 주기</label>
   <button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">닫기</button>`)}
-function catSelectHTML(sel){return`<select name="category" onchange="if(this.value==='__new'){const n=prompt('새 카테고리 이름');if(n&&n.trim()){const c=addCat(n);this.insertAdjacentHTML('beforeend','');this.innerHTML=catOptions(c.id)}else this.value='${UNCAT}'}">${catOptions(sel)}</select>`}
+function catSelectHTML(sel){return`<select name="category" onchange="this.dataset.touched=1;const cs=document.getElementById('catstat');if(cs)cs.textContent='';if(this.value==='__new'){const n=prompt('새 카테고리 이름');if(n&&n.trim()){const c=addCat(n);this.insertAdjacentHTML('beforeend','');this.innerHTML=catOptions(c.id)}else this.value='${UNCAT}'}">${catOptions(sel)}</select>`}
 function catOptions(sel){return [...cats().map(c=>[c.id,c.name]),[UNCAT,'미분류']].map(([id,n])=>`<option value="${id}" ${id===(sel||UNCAT)?'selected':''}>${esc(n)}</option>`).join('')+'<option value="__new">+ 새 카테고리 만들기…</option>'}
 function addCat(name){name=String(name).trim().slice(0,20);const ex=cats().find(c=>c.name===name);if(ex)return ex;const c={id:'c'+uid(),name};cats().push(c);save();return c}
 function moveBook(id){const b=book(id);modal(`<h3>카테고리 옮기기</h3><p class="muted" style="margin-top:-6px">『${esc(b.title)}』을(를) 꽂을 칸을 고르세요.</p>
@@ -476,17 +476,41 @@ async function doSearch(q){
   $('#sstat').textContent=res.length?`검색 결과 ${res.length}건`:'찾지 못했어요. 직접 입력해 주세요.';
 }
 /* ISBN으로 전체 쪽수 찾기: 알라딘(중계 서버) → Open Library → Google Books */
-async function findPages(isbn){isbn=String(isbn||'').replace(/[^0-9X]/gi,'');if(!isbn)return 0;
+/* ISBN으로 쪽수·분류 정보 찾기: 중계 서버(국립중앙도서관) → Open Library → Google Books */
+async function findMeta(isbn){isbn=String(isbn||'').replace(/[^0-9X]/gi,'');const m={pages:0,kdc:'',ea:'',subjects:[]};if(!isbn)return m;
   const tries=[
-    async()=>SEARCH_PROXY?(await (await fetch(`${SEARCH_PROXY}/pages?isbn=${isbn}`)).json()).pages:0,
-    async()=>{const j=await (await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`)).json();return (j['ISBN:'+isbn]||{}).number_of_pages||0},
-    async()=>{const j=await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`)).json();return (j.items&&j.items[0].volumeInfo.pageCount)||0}];
-  for(const t of tries){try{const n=+(await t());if(n>0)return n}catch(e){}}
-  return 0}
-async function autoPages(){const f=$('#ef');if(!f)return;const isbn=f.isbn.value.trim();const st=$('#pgstat');
+    async()=>{if(!SEARCH_PROXY)return;const j=await (await fetch(`${SEARCH_PROXY}/pages?isbn=${isbn}`)).json();m.pages=m.pages||+j.pages||0;m.kdc=m.kdc||j.kdc||'';m.ea=m.ea||j.ea||''},
+    async()=>{const j=(await (await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`)).json())['ISBN:'+isbn]||{};m.pages=m.pages||+j.number_of_pages||0;(j.subjects||[]).forEach(x=>m.subjects.push(String(x.name||x)))},
+    async()=>{const j=await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`)).json();const v=(j.items&&j.items[0].volumeInfo)||{};m.pages=m.pages||+v.pageCount||0;(v.categories||[]).forEach(x=>m.subjects.push(String(x)))}];
+  for(const t of tries){try{await t()}catch(e){}if(m.pages&&(m.kdc||m.ea||m.subjects.length))break}
+  return m}
+async function findPages(isbn){return (await findMeta(isbn)).pages}
+/* 분류 → 기본 카테고리 이름. KDC(한국십진분류)·ISBN 부가기호·영문 주제어 순서로 판단 */
+function kdcToCat(code){const c=String(code||'').replace(/[^0-9.]/g,'');if(!/^\d{3}/.test(c))return'';const n=+c.slice(0,3);
+  if(n>=4&&n<=5)return'기술·IT';if(n<100)return'';if(n===199||(n===325&&/^325\.2/.test(c)))return'자기계발';if(n>=180&&n<190)return'인문';if(n<200)return'철학';if(n<300)return'종교';
+  if(n>=320&&n<330)return'경제·경영';if(n<400)return'사회·정치';if(n<500)return'과학';if(n>=510&&n<520)return'과학';if(n>=590&&n<600)return'예술·취미';if(n<600)return'기술·IT';
+  if(n===657||/^657/.test(c))return'만화';if(n<700)return'예술·취미';if(n<800)return'인문';
+  if(n<900){const g=n%10;if(n<810)return'';return g===3||g===2?'소설':g===1||g===4||g===6?'시·에세이':''}
+  if(n>=980&&n<990)return'예술·취미';return'역사'}
+function subjToCat(list){const t=list.join(' | ').toLowerCase();const R=[[/comic|manga|graphic novel/,'만화'],[/juvenile|children|picture book|young adult/,'어린이·청소년'],[/poetry|poems|essays/,'시·에세이'],
+  [/fiction|novel/,'소설'],[/self-help|success|personal growth|self-improvement/,'자기계발'],[/econom|business|management|finance|investment|marketing/,'경제·경영'],[/computer|programming|software|technology|engineering/,'기술·IT'],
+  [/philosoph/,'철학'],[/relig|christian|buddh|bible/,'종교'],[/histor/,'역사'],[/science|physics|biology|evolution|astronomy|chemistry|mathematics|nature/,'과학'],
+  [/politic|social|sociology|society|law/,'사회·정치'],[/art|music|cooking|travel|photograph|design|hobb/,'예술·취미'],[/psycholog|language|literature|humanit/,'인문']];
+  for(const[re,n]of R)if(re.test(t))return n;return''}
+function guessCat(m){let name='',why='';
+  if(m.ea&&/^[47]/.test(m.ea)){name='어린이·청소년';why='ISBN 부가기호(아동·청소년)'}
+  if(!name&&m.kdc){name=kdcToCat(m.kdc);if(name)why='한국십진분류 '+m.kdc}
+  if(!name&&m.ea){name=kdcToCat(m.ea.slice(2))||(m.ea[2]==='8'?'소설':'');if(name)why='ISBN 부가기호 '+m.ea}
+  if(!name&&m.subjects.length){name=subjToCat(m.subjects);if(name)why='해외 도서 주제어'}
+  const c=name&&cats().find(x=>x.name===name);return c?{id:c.id,name:c.name,why}:null}
+async function autoPages(){const f=$('#ef');if(!f)return;const isbn=f.isbn.value.trim();const st=$('#pgstat'),cs=$('#catstat'),isNew=!f.dataset.id;
   if(!isbn){st.textContent='ISBN이 있어야 쪽수를 찾을 수 있어요';return}
-  st.textContent='쪽수 찾는 중…';const n=await findPages(isbn);if(!$('#ef'))return;
-  if(n){if(!f.pages.value)f.pages.value=n;st.textContent=`쪽수를 찾아 채웠어요 (${n}쪽)`}else st.textContent='쪽수를 찾지 못했어요. 직접 입력해 주세요'}
+  st.textContent='쪽수 찾는 중…';if(isNew&&cs)cs.textContent='카테고리 찾는 중…';const m=await findMeta(isbn);if(!$('#ef'))return;
+  if(m.pages){if(!f.pages.value)f.pages.value=m.pages;st.textContent=`쪽수를 찾아 채웠어요 (${m.pages}쪽)`}else st.textContent='쪽수를 찾지 못했어요. 직접 입력해 주세요';
+  if(isNew&&cs){const g=guessCat(m),sel=f.category;
+    if(g&&!sel.dataset.touched){sel.value=g.id;cs.textContent=`자동으로 골랐어요 · ${g.why}. 다르면 바꿔 주세요`}
+    else if(g)cs.textContent=`추천: ${g.name} (${g.why})`;
+    else cs.textContent=sel.value===UNCAT?'분류 정보를 찾지 못했어요. 직접 골라 주세요':''}}
 function pickResult(i){const r=ui.results[i];
   const dup=db.books.find(b=>(r.isbn&&b.isbn===r.isbn)||b.title===r.title);
   openEdit(null,{...r},dup);
@@ -496,27 +520,27 @@ function pickResult(i){const r=ui.results[i];
 function modal(html){const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML=`<div class="modal">${html}</div>`;
   bg.addEventListener('click',e=>{if(e.target===bg)closeModal()});document.body.appendChild(bg);return bg}
 function closeModal(){stopScan();document.querySelectorAll('.modal-bg').forEach(m=>m.remove())}
-function pre_cat(){return ui.cat&&ui.cat!==UNCAT?ui.cat:(db.lastCat||'')}
+function pre_cat(){return ui.cat&&ui.cat!==UNCAT?ui.cat:''}
 function addTagTo(t){const i=$('#ef')&&$('#ef').tags;if(!i)return;const cur=parseTags(i.value);if(!cur.includes(t))cur.push(t);i.value=cur.join(', ')}
 function openEdit(id,pre,dup){
   const b=id?book(id):Object.assign({title:'',authors:'',publisher:'',pages:'',isbn:'',cover:'',status:'reading'},pre||{});
   modal(`<h3>${id?'책 정보 수정':'서재에 추가'}</h3>
    ${dup?`<p class="muted" style="color:#e5484d">이미 서재에 같은 책이 있어요: ${esc(dup.title)}</p>`:''}
-   <form id="ef">
+   <form id="ef" data-id="${id||''}">
     <div class="field"><label>제목 *</label><input type="text" name="title" value="${esc(b.title)}" required></div>
     <div class="field"><label>저자</label><input type="text" name="authors" value="${esc(b.authors)}"></div>
     <div class="row"><div class="field" style="flex:1"><label>출판사</label><input type="text" name="publisher" value="${esc(b.publisher)}"></div>
       <div class="field" style="width:110px"><label>전체 쪽수</label><input type="number" name="pages" min="0" value="${esc(b.pages||'')}"></div></div>
     <div class="row between" style="margin:-4px 0 10px"><span class="muted" id="pgstat"></span><button type="button" class="iconbtn" onclick="autoPages()">쪽수 찾기</button></div>
     <div class="field"><label>ISBN</label><input type="text" name="isbn" value="${esc(b.isbn)}"></div>
-    <div class="field"><label>카테고리 (책장 칸)</label>${catSelectHTML(id?(catOf(b)):pre_cat())}</div>
+    <div class="field"><label>카테고리 (책장 칸)</label>${catSelectHTML(id?(catOf(b)):pre_cat())}<span class="muted" id="catstat" style="font-size:.78rem;display:block;margin-top:4px"></span></div>
     <div class="field"><label>장르·태그 (쉼표로 구분)</label><input type="text" name="tags" value="${esc((b.tags||[]).join(', '))}" placeholder="예: 소설, 에세이, 2026 북클럽">
      ${allTags().length?`<div class="tagrow">${allTags().slice(0,12).map(t=>`<button type="button" class="tag" onclick="addTagTo(${attrJ(t)})">+ ${esc(t)}</button>`).join('')}</div>`:''}</div>
     <div class="field"><label>표지 이미지 주소 (선택)</label><input type="text" name="cover" value="${esc(b.cover)}"></div>
     ${id?'':`<div class="field"><label>상태</label><div class="seg" id="st">${Object.entries(STATUS).map(([k,l])=>`<button type="button" data-k="${k}" class="${b.status===k?'on':''}">${l}</button>`).join('')}</div></div>`}
     <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">저장</button></div>
    </form>`);
-  if(!b.pages&&b.isbn)autoPages();
+  if(b.isbn&&(!id||!b.pages))autoPages();
   let st=b.status;
   const seg=$('#st');if(seg)seg.onclick=e=>{const k=e.target.dataset.k;if(!k)return;st=k;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k))};
   $('#ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);

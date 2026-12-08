@@ -43,16 +43,16 @@ export default {
   }
 };
 
-// ISBN으로 전체 쪽수 찾기. 결과: {"pages": 216} 또는 {"pages": 0}
+// ISBN으로 전체 쪽수·분류 찾기. 결과: {"pages":216,"kdc":"813.7","ea":"03810","subject":"8"} (없으면 pages 0, 나머지 빈 값)
 // 국립중앙도서관 ISBN 서지정보 API (비밀 변수 NL_KEY). 알라딘 OpenAPI는 2026-10-30 종료되어 쓰지 않습니다.
 async function pages(url, env, ctx, headers) {
   const isbn = (url.searchParams.get('isbn') || '').replace(/[^0-9X]/gi, '');
   if (!/^(\d{9}[\dX]|\d{13})$/i.test(isbn)) return new Response('{"pages":0}', { headers });
   const cache = caches.default;
-  const key = new Request('https://cache.local/pages/' + isbn);
+  const key = new Request('https://cache.local/meta/' + isbn);
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { headers });
-  let n = 0;
+  let n = 0, kdc = '', ea = '', subject = '';
   if (env.NL_KEY) {
     try {
       const api = new URL('https://www.nl.go.kr/seoji/SearchApi.do');
@@ -62,15 +62,19 @@ async function pages(url, env, ctx, headers) {
       api.searchParams.set('page_size', '5');
       api.searchParams.set('isbn', isbn);
       const j = await (await fetch(api)).json();
-      for (const d of (j.docs || [])) {
+      const docs = j.docs || [];
+      const same = d => String(d.EA_ISBN || '').replace(/[^0-9X]/gi, '') === isbn;
+      for (const d of [...docs.filter(same), ...docs.filter(d => !same(d))]) {
         const m = String(d.PAGE || '').match(/\d{2,5}/);
-        if (m && String(d.EA_ISBN || isbn).replace(/[^0-9X]/gi, '') === isbn) { n = +m[0]; break; }
         if (m && !n) n = +m[0];
+        if (!kdc && d.KDC) kdc = String(d.KDC).trim();
+        if (!ea && /^\d{5}$/.test(String(d.EA_ADD_CODE || '').trim())) ea = String(d.EA_ADD_CODE).trim();
+        if (!subject && d.SUBJECT) subject = String(d.SUBJECT).trim();
       }
     } catch (e) { n = 0; }
   }
-  const body = JSON.stringify({ pages: n });
-  if (n) ctx.waitUntil(cache.put(key, new Response(body, { headers: { 'Cache-Control': 'public, max-age=2592000' } })));
+  const body = JSON.stringify({ pages: n, kdc, ea, subject });
+  if (n || kdc || ea) ctx.waitUntil(cache.put(key, new Response(body, { headers: { 'Cache-Control': 'public, max-age=2592000' } })));
   return new Response(body, { headers });
 }
 
