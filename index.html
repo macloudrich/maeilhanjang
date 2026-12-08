@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <style>
 :root{
   --bg:#f4f5f2; --card:#ffffff; --ink:#16181d; --sub:#6b7280; --line:#e6e8e3;
@@ -220,6 +221,16 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><style>
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f5f2;transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(22,121,95,.28);animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
+#splash b{font:800 1.5rem/1 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#16181d;letter-spacing:-.02em;animation:spUp .6s .15s both}
+#splash small{font:600 .82rem/1 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#16795f;letter-spacing:.18em;text-transform:uppercase;animation:spUp .6s .25s both}
+#splash p{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));margin:0;font:500 .78rem/1.4 Pretendard Variable,Pretendard,-apple-system,system-ui,sans-serif;color:#8a8f98;animation:spUp .6s .4s both}
+@keyframes spIn{from{opacity:0;transform:scale(.85) translateY(6px)}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-color-scheme: dark){#splash{background:#0f1112}#splash b{color:#eef0f2}#splash small{color:#5fc4a4}}
+</style><img src="icon.svg" alt=""><b>매일한장</b><small>A Page a Day</small><p>오늘 읽은 한 장이 내일의 나를 만든다</p></div>
 <header><h1 id="title">매일한장</h1><div id="hdr-act"></div></header>
 <main id="app"></main>
 <nav class="tabs" id="tabs"></nav>
@@ -228,7 +239,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 'use strict';
 /* ===== 저장소 ===== */
 const KEY='hanjang.v1';
-const APP_VERSION='2026.12.08-3';
+const APP_VERSION='2026.12.08-4';
 /* 책 검색 중계 서버(Cloudflare Worker) 주소. 카카오 키는 서버에만 있고 앱 코드에는 없어요. */
 const SEARCH_PROXY='https://maeilhanjang-search.macloudrich.workers.dev';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'완독',stop:'중단'};
@@ -927,6 +938,8 @@ function importData(f){if(!f)return;if(f.size>20*1024*1024)return toast('파일�
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route().p==='library')render()});
 
 render();
+(()=>{const sp=document.getElementById('splash');if(!sp)return;const t0=performance.timeOrigin?performance.now():0;
+  setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(0,800-t0))})();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded&&!document.querySelector('.modal-bg')){reloaded=true;location.reload()}});
