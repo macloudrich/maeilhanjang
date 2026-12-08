@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매일한장 C안 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;background:#1c1c1e;color:#eee;-webkit-font-smoothing:antialiased}
+.intro{max-width:1180px;margin:0 auto;padding:28px 20px 8px}.intro h1{margin:0 0 6px;font-size:1.5rem}.intro p{margin:0;color:#a7a39e;line-height:1.6;font-size:.92rem}
+.dir{max-width:1180px;margin:0 auto;padding:22px 20px 30px}.dir h2{font-size:1.1rem;margin:0 0 4px}.dir .d{color:#a7a39e;font-size:.86rem;margin:0 0 16px;line-height:1.55}
+.row3{display:flex;gap:22px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+.lab{font-size:.78rem;color:#8d8984;text-align:center;margin-top:10px;font-weight:600}
+.phone{flex:0 0 360px;height:760px;border-radius:46px;overflow:hidden;position:relative;scroll-snap-align:start;color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 9px #0c0c0d,0 0 0 10px #3a3a3c;background:var(--bg)}
+/* 라이트: 오프화이트 + 복숭아빛 안개 */
+.L{--bg:#f0efea;--ink:#28282a;--sub:#7b7672;--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.35);--edge:rgba(255,255,255,.7);--track:rgba(40,40,42,.08);--cta:#28282a;--ctaInk:#f0efea;--chip:rgba(40,40,42,.06)}
+.L .wash{background:radial-gradient(90% 45% at 20% 0%,#f8b678 0%,rgba(248,182,120,0) 70%),radial-gradient(80% 40% at 95% 8%,#f3c9a6 0%,rgba(243,201,166,0) 70%),linear-gradient(180deg,#f6e3d3 0%,#f0efea 42%)}
+/* 다크: 그래파이트 + 주황 빛 번짐 */
+.D{--bg:#28282a;--ink:#f0efea;--sub:#a29b97;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.05);--edge:rgba(255,255,255,.10);--track:rgba(255,255,255,.10);--cta:#f0efea;--ctaInk:#28282a;--chip:rgba(255,255,255,.08)}
+.D .wash{background:radial-gradient(70% 35% at 85% 0%,rgba(232,129,63,.45),rgba(232,129,63,0) 70%),radial-gradient(60% 30% at 0% 12%,rgba(99,92,89,.7),rgba(99,92,89,0) 70%),linear-gradient(180deg,#332f2d,#28282a 45%)}
+.wash{position:absolute;inset:0}
+.scr{position:relative;height:100%;padding:54px 18px 110px;overflow:hidden}
+.status{position:absolute;top:17px;left:30px;right:30px;display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;z-index:2}
+.glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:26px;padding:16px;margin-bottom:12px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}.top .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,#f8b678,#e8813f);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.top small{display:block;font-size:.72rem;color:var(--sub);font-weight:600}.top b{font-size:.98rem}.top .bell{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--glass);border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.lbl{font-size:.82rem;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}.lbl span{font-size:.72rem;color:var(--sub);font-weight:600}
+.goal{display:flex;align-items:center;justify-content:space-between}
+.goal .n{font-size:2.6rem;font-weight:800;letter-spacing:-.04em;line-height:1}.goal .n small{font-size:.9rem;font-weight:600;color:var(--sub);letter-spacing:0;margin-left:4px}
+.goal p{margin:6px 0 0;font-size:.74rem;color:var(--sub)}
+.ring{position:relative;width:76px;height:76px}.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:800}
+.week{display:flex;justify-content:space-between}.week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.64rem;color:var(--sub);font-weight:600}
+.week i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--track);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.7rem;color:transparent}
+.week i.on{background:var(--cta);border-color:var(--cta);color:var(--ctaInk)}.week i.today{border:2px solid #e8813f}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mini div{background:var(--glass2);border:1px solid var(--edge);border-radius:18px;padding:10px 11px}
+.mini small{display:block;font-size:.62rem;color:var(--sub);font-weight:600}.mini b{font-size:1.15rem;font-weight:800;letter-spacing:-.02em}
+.mini small::before{content:"●";color:#e8813f;font-size:.5rem;margin-right:4px;vertical-align:middle}
+.cont{display:flex;gap:12px;align-items:center;padding:10px;margin-bottom:8px}
+.cv{flex-shrink:0;width:48px;height:70px;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.2);color:#fff;font-size:.5rem;font-weight:800;padding:6px 5px;display:flex;align-items:flex-end}
+.c1{background:linear-gradient(160deg,#d36b3a,#7c3416)}.c2{background:linear-gradient(160deg,#5e6a73,#2d3338)}.c3{background:linear-gradient(160deg,#c9a66b,#7a5b2c)}.c4{background:linear-gradient(160deg,#3e5a52,#1c2c27)}
+.cont .m{flex:1;min-width:0}.cont h4{margin:0;font-size:.86rem;font-weight:700}.cont p{margin:2px 0 7px;font-size:.68rem;color:var(--sub)}
+.tr{height:4px;border-radius:9px;background:var(--track)}.tr i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f8b678,#e8813f)}
+.cont .pct{font-size:.68rem;font-weight:700;color:var(--sub);margin-top:5px;display:flex;justify-content:space-between}
+.play{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--cta);color:var(--ctaInk);display:flex;align-items:center;justify-content:center;font-size:.7rem}
+.dock{position:absolute;left:18px;right:18px;bottom:24px;height:62px;border-radius:31px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:3}
+.dock span{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:.62rem;font-weight:700}
+.dock span.on{background:linear-gradient(160deg,#f8b678,#e8813f);color:#fff;box-shadow:0 6px 16px rgba(232,129,63,.4)}
+/* 상세 */
+.hero{text-align:center;padding-top:6px}.hero .cv{width:132px;height:196px;margin:0 auto 18px;font-size:.85rem;padding:14px 12px;border-radius:10px;box-shadow:0 24px 40px rgba(0,0,0,.28)}
+.hero h2{margin:0;font-size:1.3rem;font-weight:800;letter-spacing:-.03em}.hero p{margin:4px 0 14px;color:var(--sub);font-size:.8rem}
+.tabs{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--chip);margin-bottom:12px}.tabs span{flex:1;text-align:center;padding:9px 0;border-radius:999px;font-size:.74rem;font-weight:700;color:var(--sub)}.tabs span.on{background:var(--cta);color:var(--ctaInk)}
+.timer{display:flex;align-items:center;justify-content:space-between}.timer b{font-size:2rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.timer small{display:block;font-size:.7rem;color:var(--sub);font-weight:600;margin-bottom:2px}
+.cta{display:block;width:100%;border:0;border-radius:999px;padding:15px;background:var(--cta);color:var(--ctaInk);font:inherit;font-weight:700;font-size:.88rem;margin-top:4px}
+.cta.alt{background:var(--glass);border:1px solid var(--edge);color:var(--ink);margin-top:8px}
+/* 통계 */
+.big{font-size:3.2rem;font-weight:800;letter-spacing:-.05em;line-height:1}.big small{font-size:1rem;color:var(--sub);font-weight:600;letter-spacing:0;margin-left:4px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:14px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.58rem;color:var(--sub);font-weight:600}
+.bars i{width:100%;border-radius:999px;background:var(--track)}.bars i.on{background:linear-gradient(180deg,#f8b678,#e8813f)}
+.heat{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}.heat i{aspect-ratio:1;border-radius:50%;background:var(--track)}
+.heat i.l1{background:rgba(232,129,63,.35)}.heat i.l2{background:rgba(232,129,63,.65)}.heat i.l3{background:#e8813f}
+.cmp{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:#a7a39e;font-size:.86rem;line-height:1.7}
+</style></head><body>
+<div class="intro"><h1>매일한장 C안 시안</h1><p>Steve님이 고른 첫 번째 작품의 분위기에 더 가깝게 다시 그렸어요. 라이트와 다크 두 가지이고, 화면은 서재 홈 · 책 상세 · 통계예요. 옆으로 밀어서 보세요.</p></div>
+<div id="dirs"></div>
+<p class="cmp"><b style="color:#eee">지금 적용된 B안(모카 나이트)과 다른 점</b><br>
+· 바탕: 갈색 모카 → 중립적인 그래파이트(#28282A)와 오프화이트(#F0EFEA). 갈색은 빼고 주황 빛만 은은하게 번져요.<br>
+· 카드: 불투명 카드 → 반투명 유리 카드. 뒤의 주황 안개가 비쳐 보여요.<br>
+· 강조색: 테라코타/구리 → 밝은 복숭아에서 주황으로 가는 그라데이션(#F8B678→#E8813F).<br>
+· 글꼴: 숫자 세리프 → 숫자도 굵은 산세리프. 더 현대적이고 깔끔해요.<br>
+· 버튼·메뉴: 알약 모양 검정(다크는 흰색) 버튼, 동그란 아이콘 독(dock) 메뉴.</p>
+<script>
+const R=(p,s=76)=>{const r=s/2-6,c=2*Math.PI*r;return`<svg width="${s}" height="${s}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8b678"/><stop offset="1" stop-color="#e8813f"/></linearGradient></defs><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 ${s/2} ${s/2})"/></svg>`};
+const dock=(i)=>`<div class="dock">${['서재','추가','문장','캘린더','통계'].map((t,k)=>`<span class="${k===i?'on':''}">${t}</span>`).join('')}</div>`;
+const st=`<div class="status"><span>9:41</span><span>●●● ▮</span></div>`;
+const home=`<div class="wash"></div>${st}<div class="scr">
+<div class="top"><div class="av">S</div><div><small>좋은 저녁이에요</small><b>Steve님</b></div><div class="bell">⚙︎</div></div>
+<div class="glass"><div class="lbl">올해 목표 <span>2026</span></div><div class="goal"><div><div class="n">12<small>/ 24권</small></div><p>지금 속도면 목표보다 2주 빨라요</p></div><div class="ring">${R(.5)}<b>50%</b></div></div></div>
+<div class="glass"><div class="lbl">이번 주 <span>12일 연속 🔥</span></div><div class="week">${['월','화','수','목','금','토','일'].map((d,k)=>`<div><i class="${k<5?'on':k===5?'today':''}">✓</i>${d}</div>`).join('')}</div>
+<div class="mini"><div><small>연속</small><b>12일</b></div><div><small>오늘</small><b>14쪽</b></div><div><small>이번 주</small><b>96쪽</b></div></div></div>
+<div class="lbl" style="margin:16px 4px 8px">이어서 읽기 <span>전체 보기 ›</span></div>
+${[['c1','사피엔스','유발 하라리',42],['c2','코스모스','칼 세이건',18]].map(([c,t,a,p])=>`<div class="glass cont"><div class="cv ${c}">${t}</div><div class="m"><h4>${t}</h4><p>${a}</p><div class="tr"><i style="width:${p}%"></i></div><div class="pct"><span>${p}%</span><span>오늘 +14쪽</span></div></div><div class="play">✎</div></div>`).join('')}
+</div>${dock(0)}`;
+const detail=`<div class="wash"></div>${st}<div class="scr">
+<div class="hero"><div class="cv c1">사피엔스</div><h2>사피엔스</h2><p>유발 하라리 · 김영사 · 640쪽 · 역사</p></div>
+<div class="tabs"><span>읽고 싶은</span><span class="on">읽는 중</span><span>완독</span><span>중단</span></div>
+<div class="glass"><div class="goal"><div><div class="lbl" style="margin:0 0 4px">진행률</div><div class="n">268<small>/ 640쪽</small></div><p>하루 평균 19쪽 · 12월 28일 완독 예상</p></div><div class="ring">${R(.42)}<b>42%</b></div></div></div>
+<div class="glass timer"><div><small>오늘 읽은 시간</small><b>00:24:36</b></div><div class="play" style="width:46px;height:46px;font-size:.9rem">❚❚</div></div>
+<button class="cta">쪽수 기록하기</button><button class="cta alt">문장 남기기</button>
+</div>${dock(0)}`;
+const hv=[0,1,2,0,3,2,1,0,0,2,3,3,1,0,2,1,0,1,2,3,0,0,1,2,2,3,1,0,2,3];
+const stats=`<div class="wash"></div>${st}<div class="scr">
+<div class="top"><div><small>2026년</small><b style="font-size:1.3rem">나의 독서</b></div><div class="bell">‹ ›</div></div>
+<div class="glass"><div class="lbl">올해 완독</div><div class="big">19<small>권</small></div>
+<div class="bars">${[1,2,1,3,2,1,2,0,3,2,1,1].map((v,i)=>`<div><i class="${i===11||v>=3?'on':''}" style="height:${12+v*26}px"></i>${i+1}</div>`).join('')}</div></div>
+<div class="mini" style="margin:0 0 12px"><div><small>읽은 쪽</small><b>6,284</b></div><div><small>최장 연속</small><b>21일</b></div><div><small>평균 별점</small><b>4.2</b></div></div>
+<div class="glass"><div class="lbl">한 장 잔디 <span>최근 30일</span></div><div class="heat">${hv.map(v=>`<i class="${v?'l'+v:''}"></i>`).join('')}</div></div>
+</div>${dock(4)}`;
+const D=[['L','C안 라이트','오프화이트 바탕 위쪽에 복숭아빛 안개가 번지고, 반투명 유리 카드와 검정 알약 버튼을 썼어요.'],['D','C안 다크','중립 그래파이트 바탕에 주황 빛이 은은하게 번지고, 카드는 살짝 비치는 유리 느낌이에요.']];
+document.getElementById('dirs').innerHTML=D.map(([k,t,d])=>`<section class="dir"><h2>${t}</h2><p class="d">${d}</p><div class="row3">${[['서재 홈',home],['책 상세',detail],['통계',stats]].map(([l,h])=>`<div><div class="phone ${k}">${h}</div><div class="lab">${l}</div></div>`).join('')}</div></section>`).join('');
+</script></body></html>
