@@ -4,9 +4,12 @@
 
 - 앱 주소: https://macloudrich.github.io/maeilhanjang/
 - 설치: 휴대폰 브라우저로 앱 주소를 열고 "홈 화면에 추가"
+- 지인에게 보낼 링크: https://macloudrich.github.io/maeilhanjang/install.html (안드로이드 Chrome·아이폰 Safari 설치 방법, 설치 버튼)
 
 ## 구성
 - `index.html` 앱 전체 (HTML/CSS/JS)
+- `install.html` 설치 안내 페이지 (지인 공유용)
+- `inapp.js` 카카오톡 등 인앱 브라우저에서 열리면 Chrome/Safari로 열도록 안내
 - `manifest.webmanifest`, `sw.js`, `icon.svg` 설치와 오프라인용 파일
 - `vendor/` 바코드 인식 라이브러리 (barcode-detector, zxing-wasm, MIT 라이선스)
 - `search-proxy/worker.js` 카카오 책 검색 중계 서버 (Cloudflare Worker)

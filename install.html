@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f2">
+<title>매일한장 설치 방법</title>
+<meta name="description" content="매일한장(A Page a Day) 독서 기록 앱을 휴대폰 홈 화면에 설치하는 방법">
+<meta property="og:title" content="매일한장 · 독서 기록 앱 설치하기">
+<meta property="og:description" content="읽은 책과 마음에 남은 문장을 기록해요. 휴대폰 홈 화면에 앱처럼 설치해서 써요.">
+<meta property="og:image" content="https://macloudrich.github.io/maeilhanjang/icon-512.png">
+<meta property="og:url" content="https://macloudrich.github.io/maeilhanjang/install.html">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#16181d;--sub:#5b616b;--accent:#16795f;--soft:#eaf3ef;--line:#e6e8e3}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1112;--card:#1a1d1f;--ink:#eef0f2;--sub:#a3a9b2;--accent:#3ccf9e;--soft:#17302a;--line:#2a2e31}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  padding:max(24px,env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto}
+.hero{display:flex;gap:14px;align-items:center;margin:8px 0 18px}
+.hero img{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 24px rgba(22,121,95,.25)}
+h1{font-size:1.45rem;margin:0;letter-spacing:-.02em}h1 small{display:block;font-size:.8rem;color:var(--accent);letter-spacing:.14em;font-weight:700;text-transform:uppercase}
+h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:0 0 10px;color:var(--sub);font-size:.94rem}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06)}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:14px;background:var(--accent);color:#fff;font:700 1rem/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer;margin-top:8px}
+.btn.ghost{background:var(--soft);color:var(--accent)}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:10px;border-radius:11px;font:600 .92rem inherit;font-family:inherit;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+ol{margin:0;padding-left:22px}li{margin:8px 0;font-size:.95rem}li b{color:var(--ink)}
+.ic{display:inline-block;min-width:1.5em;padding:0 6px;border:1px solid var(--line);border-radius:7px;text-align:center;font-weight:700;background:var(--bg)}
+.note{font-size:.86rem;color:var(--sub);margin-top:10px}
+.ok{background:var(--soft);color:var(--accent);border-radius:14px;padding:12px 14px;font-weight:600;font-size:.92rem;margin-bottom:12px}
+ul.tip{margin:0;padding-left:20px;color:var(--sub);font-size:.9rem}ul.tip li{margin:6px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero"><img src="icon.svg" alt=""><h1><small>A Page a Day</small>매일한장 설치하기</h1></div>
+  <p>읽은 책, 읽은 쪽수, 마음에 남은 문장을 기록하는 독서 앱이에요. 앱스토어 없이 휴대폰 <b>홈 화면에 추가</b>해서 앱처럼 써요. 무료이고 가입도 필요 없어요.</p>
+
+  <div class="card" id="installed" hidden><div class="ok">이미 홈 화면 앱으로 열려 있어요.</div><a class="btn" href="./">매일한장 시작하기</a></div>
+
+  <div class="card" id="quick" hidden>
+    <h2>바로 설치</h2>
+    <p>아래 버튼을 누르고 <b>설치</b>를 고르면 끝이에요.</p>
+    <button class="btn" id="installBtn">홈 화면에 설치하기</button>
+  </div>
+
+  <div class="card">
+    <h2>설치 방법</h2>
+    <div class="seg" role="tablist"><button id="t-and" role="tab">안드로이드 (Chrome)</button><button id="t-ios" role="tab">아이폰 (Safari)</button></div>
+    <div id="p-and">
+      <ol>
+        <li><b>Chrome</b>에서 이 페이지를 열어요. 카카오톡에서 눌렀다면 오른쪽 위 <span class="ic">⋮</span> → <b>다른 브라우저로 열기</b>.</li>
+        <li>위의 <b>홈 화면에 설치하기</b> 버튼이 보이면 누르고 <b>설치</b>. 버튼이 없으면 오른쪽 위 <span class="ic">⋮</span> 메뉴를 열어요.</li>
+        <li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르고, 다시 <b>설치</b>를 눌러요.</li>
+        <li>홈 화면에 생긴 <b>매일한장</b> 아이콘으로 열어요.</li>
+      </ol>
+      <p class="note">삼성 인터넷이라면 아래쪽 <span class="ic">≡</span> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 골라요.</p>
+    </div>
+    <div id="p-ios" hidden>
+      <ol>
+        <li><b>Safari</b>에서 이 페이지를 열어요. 카카오톡에서 눌렀다면 오른쪽 아래 <span class="ic">⋯</span>(또는 공유 버튼) → <b>Safari로 열기</b>.</li>
+        <li>아래쪽(또는 주소창 옆)의 <b>공유 버튼</b> <span class="ic">⬆︎</span>을 눌러요. 안 보이면 <span class="ic">⋯</span>을 먼저 눌러요.</li>
+        <li>목록을 아래로 내려 <b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 눌러요.</li>
+        <li>홈 화면에 생긴 <b>매일한장</b> 아이콘으로 열어요.</li>
+      </ol>
+      <p class="note">iOS 16.4 이상이면 Chrome 등 다른 브라우저의 공유 메뉴에서도 추가할 수 있어요.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>꼭 알아두세요</h2>
+    <ul class="tip">
+      <li>기록은 <b>내 휴대폰 안에만</b> 저장돼요. 서버로 올라가지 않아서 다른 사람은 볼 수 없어요.</li>
+      <li>그래서 폰을 바꾸거나 앱을 지우면 기록도 사라져요. 가끔 <b>설정 → 백업 내보내기</b>로 파일을 챙겨 두세요.</li>
+      <li>아이폰은 Safari와 홈 화면 앱의 저장 공간이 따로예요. <b>먼저 설치하고, 홈 화면 아이콘으로 열어서</b> 기록하세요.</li>
+      <li>책 검색은 인터넷이 필요하고, 기록 보기는 인터넷 없이도 돼요.</li>
+    </ul>
+  </div>
+
+  <a class="btn ghost" href="./">설치 없이 웹에서 먼저 써 보기</a>
+</main>
+<script src="inapp.js"></script>
+<script>
+(function(){
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  function tab(ios){document.getElementById('t-ios').classList.toggle('on',ios);document.getElementById('t-and').classList.toggle('on',!ios);
+    document.getElementById('p-ios').hidden=!ios;document.getElementById('p-and').hidden=ios}
+  document.getElementById('t-ios').onclick=function(){tab(true)};document.getElementById('t-and').onclick=function(){tab(false)};
+  tab(isIOS);
+  if(standalone)document.getElementById('installed').hidden=false;
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(!standalone)document.getElementById('quick').hidden=false});
+  document.getElementById('installBtn').onclick=function(){if(!deferred)return;deferred.prompt();
+    deferred.userChoice.then(function(c){deferred=null;document.getElementById('quick').hidden=true;
+      if(c&&c.outcome==='accepted'){var i=document.getElementById('installed');i.querySelector('.ok').textContent='설치했어요. 홈 화면의 매일한장 아이콘으로 열어 주세요.';i.hidden=false}})};
+  window.addEventListener('appinstalled',function(){document.getElementById('quick').hidden=true});
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
+})();
+</script>
+</body>
+</html>
